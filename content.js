@@ -43,6 +43,11 @@
   // 只缓存本页查过的词，故上限更小；长时间挂着的长文档不会让缓存无限增长。
   const CACHE_MAX = 500;
 
+  // 子框架启用阈值：小于该尺寸的 iframe（广告位、埋点容器、细条）不注入取词，
+  // 既放不下气泡，也只会白耗性能。
+  const MIN_FRAME_W = 200;
+  const MIN_FRAME_H = 120;
+
   // ---------- 状态 ----------
   const state = {
     enabled: true,          // 总开关
@@ -68,6 +73,7 @@
     mouseX: 0,
     mouseY: 0,
     frameHidden: false,      // 若在不可见 iframe 中则禁用
+    isSubFrame: false,       // 是否为子框架（iframe）——子框架不画悬浮球
     disabledSites: [],       // 站点黑名单（域名数组）
     siteDisabled: false      // 当前站点是否在黑名单中（运行时判断）
   };
@@ -568,22 +574,46 @@
     if (!el) return;
     const OFFSET = 14;
     const PAD = 8;
-    el.style.visibility = "hidden";
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+
+    // 气泡默认 display:none，此时 getBoundingClientRect() 恒为 0×0，
+    // 「靠右/靠下翻转」的判断永远不成立 → 气泡会溢出视口边缘。
+    // 这里先临时撑开测量，量完立刻还原，避免出现可见闪烁。
+    const alreadyShown = el.classList.contains("ht-show");
+    if (!alreadyShown) {
+      el.style.visibility = "hidden";
+      el.style.display = "block";
+    }
+
+    // 窄 iframe 里固定 max-width:320px 会超出框架；按可视宽度收窄（CSS 用了
+    // !important，必须同样以 important 覆盖，否则不生效）。
+    const capW = Math.min(320, vw - PAD * 2);
+    if (capW < 320) el.style.setProperty("max-width", Math.max(120, capW) + "px", "important");
+    else el.style.removeProperty("max-width");
+
     el.style.left = "0px";
     el.style.top = "0px";
     const rect = el.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth;
-    const vh = document.documentElement.clientHeight;
+    const bw = rect.width;
+    const bh = rect.height;
 
     let left = state.mouseX + OFFSET;
     let top = state.mouseY + OFFSET;
 
-    if (left + rect.width + PAD > vw) left = Math.max(PAD, state.mouseX - rect.width - OFFSET);
-    if (top + rect.height + PAD > vh) top = Math.max(PAD, state.mouseY - rect.height - OFFSET);
+    // 优先右下；右侧放不下就翻到鼠标左侧，下方放不下就翻到上方
+    if (left + bw + PAD > vw) left = state.mouseX - bw - OFFSET;
+    if (top + bh + PAD > vh) top = state.mouseY - bh - OFFSET;
+    // 四向最终夹紧：翻转后仍可能越界（气泡比剩余空间还宽），保证落在视口内
+    left = Math.min(Math.max(PAD, left), Math.max(PAD, vw - bw - PAD));
+    top = Math.min(Math.max(PAD, top), Math.max(PAD, vh - bh - PAD));
 
     el.style.left = Math.round(left) + "px";
     el.style.top = Math.round(top) + "px";
-    el.style.visibility = "visible";
+    if (!alreadyShown) {
+      el.style.display = "";
+      el.style.visibility = "";
+    }
   }
 
   function showBubble() {
@@ -729,6 +759,7 @@
       positionBubble(state.bubble);
     }
 
+    refreshFrameUsable();
     if (!state.enabled || state.frameHidden || state.siteDisabled) return;
     // 指针位于悬浮球/气泡上：不取词，也不重置计时
     const t = e.target;
@@ -802,6 +833,7 @@
   //   - 气泡位置锚定到选区下方，不跟随鼠标
   //   - 选中文本若包含非英文字母（中文/数字主导），跳过——避免选中文段落就触发
   function onMouseUp(e) {
+    refreshFrameUsable();
     if (!state.enabled || !state.enableSelection || state.frameHidden) return;
     // 鼠标抬起位置在自己气泡/悬浮球上 → 跳过（否则点气泡内文字会触发查询）
     const t = e.target;
@@ -988,6 +1020,9 @@
   }
 
   function ensureBall() {
+    // 子框架 / 隐藏框架不渲染悬浮球：否则一个页面里每个 iframe 都会多出一个球
+    // （取词仍可用，仅不画球）
+    if (state.isSubFrame || state.frameHidden) return null;
     if (state.ball && document.body.contains(state.ball)) return state.ball;
     const el = document.createElement("div");
     el.className = "ht-ball";
@@ -1036,15 +1071,28 @@
   }
 
   // ---------- 初始化 ----------
-  function isFrameUsable() {
+  function isSubFrame() {
     try {
-      if (window.top !== window.self) {
-        // 不可见的 iframe 中不启用（多为埋点/隐藏容器）
-        return window.innerWidth > 0 && window.innerHeight > 0;
-      }
+      return window.top !== window.self;
     } catch (_) {
       // 跨域 iframe 访问 top 会抛错，说明自身就是子框架
-      return window.innerWidth > 0 && window.innerHeight > 0;
+      return true;
+    }
+  }
+
+  function isFrameUsable() {
+    // 不可见 / 过小的 iframe 不启用：埋点容器、广告位、细条容器里既放不下
+    // 气泡，也不值得注入取词逻辑。
+    function fits() {
+      const w = window.innerWidth || 0;
+      const h = window.innerHeight || 0;
+      return w >= MIN_FRAME_W && h >= MIN_FRAME_H;
+    }
+    try {
+      if (window.top !== window.self) return fits();
+    } catch (_) {
+      // 跨域 iframe 访问 top 会抛错，说明自身就是子框架
+      return fits();
     }
     return true;
   }
@@ -1083,7 +1131,7 @@
         state.disabledSites = Array.isArray(cfg.disabledSites) ? cfg.disabledSites : [];
         state.siteDisabled = isSiteDisabled();
         updateBall();
-        if (cfg.showBall && !state.siteDisabled) ensureBall();
+        if (cfg.showBall && !state.siteDisabled && !state.frameHidden && !state.isSubFrame) ensureBall();
       }
     );
   }
@@ -1136,16 +1184,34 @@
     });
   }
 
+  /**
+   * 运行期复核框架是否可用。
+   * iframe 可能一开始被隐藏或尺寸过小、之后才被展示/放大；start() 时的判定会过期，
+   * 若一直沿用旧值，该框架将永久失去取词能力。这里在交互入口处重新判定一次。
+   */
+  function refreshFrameUsable() {
+    if (!state.frameHidden) return;
+    if (!isFrameUsable()) return;
+    state.frameHidden = false;
+    probeDictInfo();
+    try {
+      console.info("%c[悬停取词翻译] v" + HT_VERSION + " 已在该 iframe 内启用",
+        "color:#4a8cff;font-weight:600");
+    } catch (_) {}
+  }
+
   function start() {
+    state.isSubFrame = isSubFrame();
     state.frameHidden = !isFrameUsable();
     loadSettings();
-    if (state.frameHidden) return;
 
+    // 监听器一律绑定：iframe 可能先隐藏/过小、之后才被展示或放大，
+    // 此处若直接 return，该框架将永久失去取词能力（见 refreshFrameUsable）。
     // 悬浮球注入由 loadSettings 回调统一决定（根据 showBall + siteDisabled），
     // 避免「先注入再移除」的闪烁。
     listenStorage();
     listenMessages();
-    probeDictInfo();
+    if (!state.frameHidden) probeDictInfo();
 
     document.addEventListener("mousemove", onMouseMove, { passive: true, capture: true });
     document.addEventListener("mouseup", onMouseUp, true);
