@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "悬停取词翻译",
+  "name": "悬译 XuanYi",
   "version": "1.5.0",
-  "description": "鼠标悬停在英文单词或词组上自动显示中文释义，移开自动消失。内置约 13.4 万条离线词条（单词 + 词组，由后台统一持有，内存不随标签页增长），支持在线兜底。",
+  "description": "悬译 XuanYi：鼠标悬停在英文单词或词组上自动显示中文释义，移开自动消失。内置约 13.4 万条离线词条（单词 + 词组，由后台统一持有，内存不随标签页增长），支持在线兜底。",
   "permissions": ["storage", "contextMenus", "tts"],
   "host_permissions": [
     "https://translate.googleapis.com/*",
@@ -22,7 +22,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "悬停取词翻译",
+    "default_title": "悬译 XuanYi",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -39,7 +39,7 @@
       "suggested_key": {
         "default": "Alt+Shift+T"
       },
-      "description": "开启/关闭悬停取词翻译"
+      "description": "开启/关闭悬译"
     }
   }
 }

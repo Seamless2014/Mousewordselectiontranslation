@@ -210,7 +210,7 @@ function startServer() {
     // 等 content.js 注入 + 页面脚本计算 shadow 内坐标
     await page.waitForTimeout(1200);
 
-    const injectedLog = consoleLogs.find(l => /悬停取词翻译.*已加载/.test(l));
+    const injectedLog = consoleLogs.find(l => /悬译.*已加载/.test(l));
     ok("content script 已注入", !!injectedLog, injectedLog || "未捕获");
 
     // 读取页面脚本算好的 shadow 内文本坐标

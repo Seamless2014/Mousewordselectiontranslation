@@ -1,5 +1,5 @@
 /**
- * 悬停取词翻译 —— 后台 Service Worker
+ * 悬译 XuanYi —— 后台 Service Worker
  *
  * 职责：
  *  1. 持有唯一的离线词库副本，处理内容脚本的查词请求（HT_LOOKUP）
@@ -130,7 +130,7 @@ function recordHistory(rawWord, result) {
     };
     chrome.storage.local.get(HISTORY_KEY, data => {
       if (chrome.runtime.lastError) {
-        console.warn("[悬停取词翻译] 生词本读取失败：" + chrome.runtime.lastError.message);
+        console.warn("[悬译] 生词本读取失败：" + chrome.runtime.lastError.message);
         return;
       }
       const arr = Array.isArray(data && data[HISTORY_KEY]) ? data[HISTORY_KEY] : [];
@@ -143,13 +143,13 @@ function recordHistory(rawWord, result) {
       toSet[HISTORY_KEY] = filtered;
       chrome.storage.local.set(toSet, () => {
         if (chrome.runtime.lastError) {
-          console.warn("[悬停取词翻译] 生词本写入失败：" + chrome.runtime.lastError.message);
+          console.warn("[悬译] 生词本写入失败：" + chrome.runtime.lastError.message);
         }
       });
     });
   } catch (e) {
     // 容错：任何异常不能影响查词主流程
-    console.warn("[悬停取词翻译] 生词本记录异常：" + (e && e.message ? e.message : e));
+    console.warn("[悬译] 生词本记录异常：" + (e && e.message ? e.message : e));
   }
 }
 
@@ -500,7 +500,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         volume: 1.0,
         onEvent: function (e) {
           if (e && e.type === "error") {
-            console.warn("[悬停取词翻译] TTS 朗读失败：" + (e.errorMessage || "未知错误"));
+            console.warn("[悬译] TTS 朗读失败：" + (e.errorMessage || "未知错误"));
           }
         }
       });
@@ -519,7 +519,7 @@ function createMenus() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_ID,
-      title: "开启/关闭悬停取词翻译",
+      title: "开启/关闭悬译",
       contexts: ["page", "selection", "link"]
     });
   });

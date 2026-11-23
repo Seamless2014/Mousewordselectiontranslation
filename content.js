@@ -1,5 +1,5 @@
 /**
- * 悬停取词翻译 —— 内容脚本（轻壳）
+ * 悬译 XuanYi —— 内容脚本（轻壳）
  *
  * 职责：
  *  1. 监听鼠标悬停，提取光标下的英文单词或词组
@@ -992,7 +992,7 @@
     const el = document.createElement("div");
     el.className = "ht-ball";
     el.setAttribute("data-ht-owner", "1");
-    el.title = "悬停取词翻译：点击开启/关闭，可拖动调整位置（Alt+Shift+T）";
+    el.title = "悬译：点击开启/关闭，可拖动调整位置（Alt+Shift+T）";
     el.addEventListener("click", ev => {
       ev.preventDefault();
       ev.stopPropagation();
@@ -1160,7 +1160,7 @@
 
     // 加载成功标记：用户可在控制台（F12）确认脚本已注入
     try {
-      console.info("%c[悬停取词翻译] v" + HT_VERSION + " 已加载，悬停英文单词或词组即可翻译",
+      console.info("%c[悬译] v" + HT_VERSION + " 已加载，悬停英文单词或词组即可翻译",
         "color:#4a8cff;font-weight:600");
     } catch (_) {}
   }
@@ -1177,12 +1177,12 @@
       chrome.runtime.sendMessage({ type: "HT_DICT_INFO" }, resp => {
         if (chrome.runtime.lastError) return;
         if (!resp || !resp.ok) {
-          console.warn("[悬停取词翻译] 后台词库未就绪，本次仅能使用在线翻译");
+          console.warn("[悬译] 后台词库未就绪，本次仅能使用在线翻译");
           return;
         }
         state.dictInfo = resp;
         try {
-          console.info("[悬停取词翻译] 离线词库已就绪：精选 " + resp.core +
+          console.info("[悬译] 离线词库已就绪：精选 " + resp.core +
             " 条 + 扩展 " + resp.extra + " 条 + 词组 " + (resp.phrase || 0) +
             " 条 = " + resp.total + " 条（由后台统一持有）");
         } catch (_) {}

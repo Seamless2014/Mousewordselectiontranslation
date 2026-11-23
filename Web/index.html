@@ -4,26 +4,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>悬停取词翻译 — 鼠标悬停，即时翻译英文单词</title>
-<meta name="description" content="浏览器扩展，鼠标悬停在英文单词或词组上自动显示中文释义。内置 13.4 万条离线词条，移开自动消失，不打断阅读。">
+<title>悬译 XuanYi — 鼠标悬停即时翻译｜离线英汉词典扩展</title>
+<meta name="description" content="悬译（XuanYi）是免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 自动弹出中文释义；内置 13.4 万条离线词条，断网可用，移开即消失，不打断阅读。支持划词查询、生词本与发音。">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<meta name="keywords" content="悬停翻译,鼠标悬停翻译,划词翻译,浏览器翻译扩展,Chrome 翻译扩展,Edge 翻译扩展,离线词典,英文阅读,hover translate,hover dictionary,browser translation extension">
-<meta name="application-name" content="悬停取词翻译">
+<meta name="keywords" content="悬译,XuanYi,悬停翻译,鼠标悬停翻译,悬停取词,划词翻译,网页翻译插件,浏览器翻译扩展,Chrome 翻译插件,Edge 翻译扩展,离线词典,英汉词典,英文阅读助手,考研英语,程序员英语,hover translate,hover dictionary,browser translation extension">
+<meta name="application-name" content="悬译 XuanYi">
+<meta name="author" content="悬译 XuanYi">
 <!-- Open Graph（og:url/og:image 由服务端按 config.siteUrl 注入，未配置域名时不输出） -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="悬停取词翻译">
-<meta property="og:title" content="悬停取词翻译 — 鼠标悬停，即时翻译英文单词">
-<meta property="og:description" content="浏览器扩展，鼠标悬停在英文单词或词组上自动显示中文释义。内置 13.4 万条离线词条，移开自动消失，不打断阅读。">
+<meta property="og:site_name" content="悬译 XuanYi">
+<meta property="og:title" content="悬译 XuanYi — 鼠标悬停即时翻译｜离线英汉词典扩展">
+<meta property="og:description" content="悬译（XuanYi）是免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 自动弹出中文释义；内置 13.4 万条离线词条，断网可用，移开即消失，不打断阅读。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="__SITE_URL__/">
 <meta property="og:image" content="__SITE_URL__/_shared/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="悬译 XuanYi — 鼠标一停，中文即现">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="悬停取词翻译 — 鼠标悬停，即时翻译英文单词">
-<meta name="twitter:description" content="浏览器扩展，鼠标悬停在英文单词或词组上自动显示中文释义。内置 13.4 万条离线词条，移开自动消失。">
+<meta name="twitter:title" content="悬译 XuanYi — 鼠标悬停即时翻译｜离线英汉词典扩展">
+<meta name="twitter:description" content="悬译（XuanYi）是免费的 Chrome/Edge 浏览器扩展：鼠标悬停即显示中文释义，内置 13.4 万条离线词条，断网可用。">
 <meta name="twitter:image" content="__SITE_URL__/_shared/og-image.png">
+<meta name="twitter:image:alt" content="悬译 XuanYi — 鼠标一停，中文即现">
 <link rel="canonical" href="__SITE_URL__/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234a8cff'/><text x='50' y='68' font-size='52' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>译</text></svg>">
 <!-- 结构化数据：仅使用页面真实事实（版本 1.5.0 / 词库构成 / 免费开源），不含编造的评分或下载量 -->
@@ -32,14 +35,21 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebSite",
+      "name": "悬译 XuanYi",
+      "alternateName": ["悬译", "XuanYi", "悬停取词翻译", "Hover Translate"],
+      "inLanguage": ["zh-CN", "en"],
+      "description": "悬译 XuanYi 官网：鼠标悬停即时翻译的离线英汉词典浏览器扩展。"
+    },
+    {
       "@type": "SoftwareApplication",
-      "name": "悬停取词翻译",
-      "alternateName": ["Hover Translate", "Mousewordselectiontranslation"],
+      "name": "悬译",
+      "alternateName": ["XuanYi", "悬停取词翻译", "Hover Translate", "Mousewordselectiontranslation"],
       "applicationCategory": "BrowserApplication",
       "operatingSystem": "Chrome, Edge (Chromium, Manifest V3)",
       "softwareVersion": "1.5.0",
       "inLanguage": ["zh-CN", "en"],
-      "description": "浏览器扩展，鼠标悬停在英文单词或词组上自动显示中文释义。内置 13.4 万条离线词条，移开自动消失，不打断阅读。",
+      "description": "悬译（XuanYi）是免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 自动弹出中文释义；内置 13.4 万条离线词条，断网可用，移开即消失，不打断阅读。",
       "featureList": [
         "悬停即译：约 320ms 触发释义气泡，移开自动消失，触发延迟 80–900ms 可调",
         "离线词库：13.4 万条分层词库（精选 940 条 + 扩展 47,370 条 + 词组 85,867 条），断网可用",
@@ -88,12 +98,27 @@
           "@type": "Question",
           "name": "生词本的数据会丢失吗？",
           "acceptedAnswer": { "@type": "Answer", "text": "生词本存储在 chrome.storage.local，仅本地保存。上限 1000 条，超出后淘汰最旧记录。你可以随时在 popup 中导出为 CSV 文件备份。卸载扩展会清除本地数据，建议定期导出。" }
+        },
+        {
+          "@type": "Question",
+          "name": "悬译和划词翻译有什么区别？",
+          "acceptedAnswer": { "@type": "Answer", "text": "悬译以鼠标悬停为主：停在单词或词组上约 320ms 即显示释义，移开自动消失，不需要先选中文字；同时也支持划词查询——选中一段文字后同样会弹出释义气泡。两者共用同一套 13.4 万条离线词库。" }
+        },
+        {
+          "@type": "Question",
+          "name": "悬译适合哪些人使用？",
+          "acceptedAnswer": { "@type": "Answer", "text": "适合经常阅读英文资料的人：考研、四六级、雅思托福备考者，阅读论文与英文文档的学生和研究者，查看英文技术文档、GitHub 与英文新闻的开发者，以及希望减少复制粘贴、保持专注阅读的普通用户。" }
+        },
+        {
+          "@type": "Question",
+          "name": "悬译是免费的吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "悬译完全免费且开源，扩展不含广告、无需注册。源码托管在 GitHub，词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。" }
         }
       ]
     },
     {
       "@type": "HowTo",
-      "name": "下载并安装悬停取词翻译扩展",
+      "name": "下载并安装悬译扩展",
       "totalTime": "PT3M",
       "step": [
         { "@type": "HowToStep", "position": 1, "name": "解压下载的 ZIP", "text": "将下载的 hover-translate-extension.zip 解压到任意文件夹（记住该路径）。" },
@@ -1051,7 +1076,7 @@ body::before {
   <div class="container nav-inner">
     <a href="#" class="logo">
       <span class="logo-icon">译</span>
-      <span>悬停取词翻译</span>
+      <span>悬译 XuanYi</span>
     </a>
     <div class="nav-links">
       <a href="#features">功能</a>
@@ -1517,6 +1542,36 @@ body::before {
         </div>
       </div>
 
+      <div class="faq-item reveal">
+        <button class="faq-q">
+          <span>悬译和划词翻译有什么区别？</span>
+          <span class="faq-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-a">
+          悬译以鼠标悬停为主：停在单词或词组上约 320ms 即显示释义，移开自动消失，不需要先选中文字；同时也支持划词查询——选中一段文字后同样会弹出释义气泡。两者共用同一套 13.4 万条离线词库。
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q">
+          <span>悬译适合哪些人使用？</span>
+          <span class="faq-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-a">
+          适合经常阅读英文资料的人：考研、四六级、雅思托福备考者，阅读论文与英文文档的学生和研究者，查看英文技术文档、GitHub 与英文新闻的开发者，以及希望减少复制粘贴、保持专注阅读的普通用户。
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q">
+          <span>悬译是免费的吗？</span>
+          <span class="faq-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-a">
+          悬译完全免费且开源，扩展不含广告、无需注册。源码托管在 GitHub，词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。
+        </div>
+      </div>
+
     </div>
   </div>
 </section>
@@ -1557,7 +1612,7 @@ body::before {
       <div class="footer-brand">
         <div class="logo">
           <span class="logo-icon">译</span>
-          <span>悬停取词翻译</span>
+          <span>悬译 XuanYi</span>
         </div>
         <p>鼠标悬停英文单词或词组，即时显示中文释义。内置 13.4 万条离线词条，移开自动消失，不打断阅读。</p>
       </div>
@@ -1582,7 +1637,7 @@ body::before {
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 悬停取词翻译 · 开源免费</span>
+      <span>© 2026 悬译 XuanYi · 开源免费</span>
       <span>使用 ECDICT (MIT) 词库数据</span>
     </div>
   </div>
