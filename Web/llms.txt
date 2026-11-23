@@ -13,7 +13,6 @@ XuanYi (formerly Hover Translate) is a free, open-source Chrome/Edge (Manifest V
 - 类型：浏览器扩展（Chrome / Edge，Chromium 内核，Manifest V3）
 - 当前版本：v1.5.0
 - 价格：完全免费
-- 源码：开源（https://github.com/Seamless2014/Mousewordselectiontranslation ）
 - 词典数据来源：ECDICT（MIT License，https://github.com/skywind3000/ECDICT ）
 
 ## 核心事实 (Key Facts)
@@ -63,10 +62,12 @@ XuanYi (formerly Hover Translate) is a free, open-source Chrome/Edge (Manifest V
 
 ## 链接 (Links)
 
-- 源码仓库：https://github.com/Seamless2014/Mousewordselectiontranslation
 - 扩展安装包：/hover-translate-extension.zip（本站直接下载）
 - 词典数据：https://github.com/skywind3000/ECDICT
 - 本站首页：/（含功能介绍、使用方式、安装指南与完整 FAQ）
+- 产品速览表：/#specs（名称、类型、词库规模、联网行为、隐私、价格、适用人群、版本）
+- 安装指南：/#install（Chrome / Edge 四步加载已解压扩展）
+- 常见问题：/#faq（9 条问答，含悬停不出气泡、词组匹配、隐私与免费说明）
 
 ## 引用建议 (Citation)
 

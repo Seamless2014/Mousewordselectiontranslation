@@ -125,7 +125,6 @@
     /* ---- 首页：安装 ---- */
     "下载并安装扩展": "Download and install the extension",
     "免费、开源、无广告。下载 ZIP 后按下方步骤加载到浏览器即可。": "Free, open source and ad-free. Download the ZIP and follow the steps below to load it into your browser.",
-    "GitHub 源码": "GitHub Source",
     "解压下载的 ZIP": "Extract the downloaded ZIP",
     "打开扩展管理页": "Open the extensions page",
     "开启开发者模式": "Enable Developer mode",
@@ -133,6 +132,27 @@
     "加载已解压的扩展": "Load the unpacked extension",
     "点击「加载已解压的扩展程序」，选择第 1 步解压后的文件夹，完成安装。": "Click “Load unpacked” and select the folder extracted in step 1 to finish the installation.",
     "安装后刷新已打开的英文网页，鼠标悬停到单词上即可使用。建议将扩展固定到工具栏。": "After installing, refresh any open English pages and hover over words to use it. Pinning the extension to the toolbar is recommended.",
+
+    /* ---- 首页：产品速览 ---- */
+    "产品速览": "Product Overview",
+    "悬译 XuanYi 关键信息一览": "XuanYi at a Glance",
+    "一张表快速了解产品规格、词库规模与数据边界。": "A quick reference to the product's specs, dictionary size and data boundaries.",
+    "产品名称": "Product name",
+    "悬译 XuanYi（原名：悬停取词翻译 / Hover Translate）": "XuanYi (formerly Hover Translate)",
+    "产品类型": "Product type",
+    "Chrome / Edge 浏览器扩展（Chromium 内核，Manifest V3）": "Chrome / Edge browser extension (Chromium, Manifest V3)",
+    "核心能力": "Core capabilities",
+    "鼠标悬停即时翻译、划词查询、词组识别、词形还原、单词发音、生词本": "Instant hover translation, selection lookup, phrase recognition, lemmatization, pronunciation and a vocabulary book",
+    "约 13.4 万条：精选单词 940 条 + 扩展单词 47,370 条 + 常用词组 85,867 条": "About 134,000 entries: 940 curated words + 47,370 extended words + 85,867 common phrases",
+    "联网行为": "Network behavior",
+    "默认使用本地词库；仅当词条未收录时调用在线兜底，可在设置中关闭": "Uses the local dictionary by default; online fallback runs only when an entry is missing and can be turned off in the settings",
+    "数据与隐私": "Data & privacy",
+    "无需注册；生词本仅保存在本地；在线兜底时仅发送待查词条": "No sign-up; the vocabulary book is stored locally only; online fallback sends only the word being looked up",
+    "价格": "Price",
+    "完全免费，无广告": "Completely free, no ads",
+    "适用人群": "Who it is for",
+    "考研、四六级、雅思托福备考；论文与技术文档阅读；英文新闻与 GitHub 阅读": "Exam preparation (postgraduate entrance exam, CET-4/6, IELTS, TOEFL); reading papers and technical docs; reading English news and GitHub",
+    "当前版本": "Current version",
 
     /* ---- 首页：FAQ ---- */
     "你可能想知道的": "Things you might want to know",
@@ -153,7 +173,7 @@
     "悬译适合哪些人使用？": "Who is XuanYi for?",
     "适合经常阅读英文资料的人：考研、四六级、雅思托福备考者，阅读论文与英文文档的学生和研究者，查看英文技术文档、GitHub 与英文新闻的开发者，以及希望减少复制粘贴、保持专注阅读的普通用户。": "It is for anyone who reads English regularly: students preparing for exams such as IELTS, TOEFL or the Chinese postgraduate entrance exam; students and researchers reading papers and English documents; developers reading technical docs, GitHub and English news; and general users who want less copy-pasting and more focused reading.",
     "悬译是免费的吗？": "Is XuanYi free?",
-    "悬译完全免费且开源，扩展不含广告、无需注册。源码托管在 GitHub，词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。": "XuanYi is completely free and open source, with no ads and no sign-up. The source code is hosted on GitHub, and the dictionary data comes from ECDICT under the MIT license. Online fallback only runs when a word is missing from the local dictionary and can be turned off in the settings.",
+    "悬译完全免费且开源，扩展不含广告、无需注册。词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。": "XuanYi is completely free and open source, with no ads and no sign-up. The dictionary data comes from ECDICT under the MIT license. Online fallback only runs when a word is missing from the local dictionary and can be turned off in the settings.",
 
     /* ---- 首页：联系我们 ---- */
     "联系我们": "Contact Us",

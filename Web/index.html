@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="applicable-device" content="pc,mobile">
 <title>悬译 XuanYi — 鼠标悬停即时翻译｜离线英汉词典扩展</title>
 <meta name="description" content="悬译（XuanYi）是免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 自动弹出中文释义；内置 13.4 万条离线词条，断网可用，移开即消失，不打断阅读。支持划词查询、生词本与发音。">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -44,9 +45,11 @@
     {
       "@type": "SoftwareApplication",
       "name": "悬译",
-      "alternateName": ["XuanYi", "悬停取词翻译", "Hover Translate", "Mousewordselectiontranslation"],
+      "alternateName": ["XuanYi", "悬停取词翻译", "Hover Translate"],
       "applicationCategory": "BrowserApplication",
       "operatingSystem": "Chrome, Edge (Chromium, Manifest V3)",
+      "softwareRequirements": "Chrome / Edge（Chromium 内核，Manifest V3）",
+      "memoryRequirements": "约 9.5 MB（100 个 frame 场景实测，由后台统一持有词库）",
       "softwareVersion": "1.5.0",
       "inLanguage": ["zh-CN", "en"],
       "description": "悬译（XuanYi）是免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 自动弹出中文释义；内置 13.4 万条离线词条，断网可用，移开即消失，不打断阅读。",
@@ -63,8 +66,7 @@
         "内存恒定：词库由 Service Worker 统一持有，不随标签页增长"
       ],
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
-      "isAccessibleForFree": true,
-      "sameAs": "https://github.com/Seamless2014/Mousewordselectiontranslation"
+      "isAccessibleForFree": true
     },
     {
       "@type": "FAQPage",
@@ -112,7 +114,7 @@
         {
           "@type": "Question",
           "name": "悬译是免费的吗？",
-          "acceptedAnswer": { "@type": "Answer", "text": "悬译完全免费且开源，扩展不含广告、无需注册。源码托管在 GitHub，词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。" }
+          "acceptedAnswer": { "@type": "Answer", "text": "悬译完全免费且开源，扩展不含广告、无需注册。词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。" }
         }
       ]
     },
@@ -1067,6 +1069,35 @@ body::before {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ============ 产品速览 ============ */
+.spec-card {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.spec-table { width: 100%; border-collapse: collapse; text-align: left; }
+.spec-table th, .spec-table td {
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+  line-height: 1.7;
+}
+.spec-table tr:last-child th, .spec-table tr:last-child td { border-bottom: none; }
+.spec-table th {
+  width: 180px;
+  color: var(--muted);
+  font-weight: 600;
+  background: var(--accent-soft);
+  white-space: nowrap;
+}
+.spec-table td { color: var(--ink-soft); }
+@media (max-width: 640px) {
+  .spec-table th, .spec-table td { display: block; width: auto; padding: 12px 20px; }
+  .spec-table th { border-bottom: none; padding-bottom: 2px; }
+}
 </style>
 </head>
 <body>
@@ -1082,7 +1113,6 @@ body::before {
       <a href="#features">功能</a>
       <a href="#how">使用方式</a>
       <a href="#faq">常见问题</a>
-      <a href="https://github.com/Seamless2014/Mousewordselectiontranslation" target="_blank" rel="noopener">GitHub</a>
     </div>
     <div class="nav-right">
       <div class="lang-switch" id="langSwitch"></div>
@@ -1426,10 +1456,6 @@ body::before {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           下载扩展 (ZIP · 3.1 MB)
         </a>
-        <a href="https://github.com/Seamless2014/Mousewordselectiontranslation" target="_blank" rel="noopener" class="btn-secondary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-          GitHub 源码
-        </a>
       </div>
     </div>
 
@@ -1469,6 +1495,32 @@ body::before {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <span>安装后刷新已打开的英文网页，鼠标悬停到单词上即可使用。建议将扩展固定到工具栏。</span>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 产品速览 ============ -->
+<section class="section" id="specs" style="padding-top: 20px;">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-eyebrow">产品速览</span>
+      <h2 class="section-title">悬译 XuanYi 关键信息一览</h2>
+      <p class="section-desc">一张表快速了解产品规格、词库规模与数据边界。</p>
+    </div>
+    <div class="spec-card reveal">
+      <table class="spec-table">
+        <tbody>
+          <tr><th scope="row">产品名称</th><td>悬译 XuanYi（原名：悬停取词翻译 / Hover Translate）</td></tr>
+          <tr><th scope="row">产品类型</th><td>Chrome / Edge 浏览器扩展（Chromium 内核，Manifest V3）</td></tr>
+          <tr><th scope="row">核心能力</th><td>鼠标悬停即时翻译、划词查询、词组识别、词形还原、单词发音、生词本</td></tr>
+          <tr><th scope="row">离线词库</th><td>约 13.4 万条：精选单词 940 条 + 扩展单词 47,370 条 + 常用词组 85,867 条</td></tr>
+          <tr><th scope="row">联网行为</th><td>默认使用本地词库；仅当词条未收录时调用在线兜底，可在设置中关闭</td></tr>
+          <tr><th scope="row">数据与隐私</th><td>无需注册；生词本仅保存在本地；在线兜底时仅发送待查词条</td></tr>
+          <tr><th scope="row">价格</th><td>完全免费，无广告</td></tr>
+          <tr><th scope="row">适用人群</th><td>考研、四六级、雅思托福备考；论文与技术文档阅读；英文新闻与 GitHub 阅读</td></tr>
+          <tr><th scope="row">当前版本</th><td>v1.5.0</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -1568,7 +1620,7 @@ body::before {
           <span class="faq-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
         </button>
         <div class="faq-a">
-          悬译完全免费且开源，扩展不含广告、无需注册。源码托管在 GitHub，词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。
+          悬译完全免费且开源，扩展不含广告、无需注册。词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。
         </div>
       </div>
 
@@ -1626,7 +1678,7 @@ body::before {
         </div>
         <div class="footer-col">
           <h5>资源</h5>
-          <a href="https://github.com/Seamless2014/Mousewordselectiontranslation" target="_blank" rel="noopener">GitHub</a>
+          <a href="#specs">产品速览</a>
           <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">ECDICT 词库</a>
         </div>
         <div class="footer-col">
