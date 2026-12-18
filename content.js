@@ -27,7 +27,7 @@
   if (window.__hoverTranslateInjected) return;
   window.__hoverTranslateInjected = true;
 
-  const HT_VERSION = "1.5.0";
+  const HT_VERSION = "1.6.0";
 
   // 后台查词的超时保护：本地查词实测 1–3 ms，200 ms 已经非常宽松。
   // 设这个上限是为了应对「service worker 正在重建」等极端情况 ——
@@ -495,8 +495,6 @@
     let html = "";
 
     const displayWord = res.display || res.word || "";
-    // 发音按钮：默认开启，可由 popup 关闭。发音频时存到 currentTtsWord，
-    // 供气泡事件委托兜底（按钮被 innerHTML 重建时 data-word 仍可读）。
     state.currentTtsWord = displayWord || "";
     const tts = (state.showTts && displayWord)
       ? '<span class="ht-tts" data-ht-owner="1" data-word="' + escapeHtml(displayWord) +
@@ -509,7 +507,6 @@
       : "";
     html += '<div class="ht-head">' + head + phon + tts + "</div>";
 
-    // 还原提示：如 running -> run
     if (res.inflected && res.matched && res.matched !== (res.display || res.word).toLowerCase()) {
       html += '<div class="ht-inflect">原形：' + escapeHtml(res.matched) + "</div>";
     }
@@ -518,7 +515,8 @@
     if (groups.length) {
       html += '<div class="ht-body">';
       for (const g of groups) {
-        html += '<div class="ht-row">';
+        const cls = g.isSelection ? "ht-row ht-row-selection" : (g.isContext ? "ht-row ht-row-context" : "ht-row");
+        html += '<div class="' + cls + '">';
         if (g.pos) html += '<span class="ht-pos">' + escapeHtml(g.pos) + "</span>";
         html += '<span class="ht-def">' + escapeHtml(g.text) + "</span>";
         html += "</div>";
@@ -532,7 +530,6 @@
     const channelName = { google: "Google", mymemory: "MyMemory" }[res.channel] || "";
     let badge;
     if (res.source === "local") {
-      // 区分精选词库 / ECDICT 扩展词库 / 连字符合成词 / 词组，便于判断释义质量来源
       badge = res.tier === "extra" ? "本地词库 · 扩展"
             : res.tier === "compound" ? "本地词库 · 组合"
             : res.tier === "phrase" ? "本地词库 · 词组"
@@ -542,6 +539,47 @@
     }
     html += '<div class="ht-foot"><span class="ht-badge ht-badge-' + res.source + '">' +
       badge + "</span></div>";
+
+    el.innerHTML = html;
+    positionBubble(el);
+  }
+
+  /**
+   * 选段翻译专用渲染：选段译文高亮，完整上下文译文弱色。
+   * 布局与 renderResult 一致，额外支持"选段"与"完整译文"两级展示。
+   */
+  function renderSelectionResult(res) {
+    const el = ensureBubble();
+    let html = "";
+
+    const displayWord = res.display || res.word || "";
+    state.currentTtsWord = "";  // 选段翻译不提供发音（段落太长）
+
+    // 标题行：显示"选段翻译"
+    html += '<div class="ht-head ht-head-selection">';
+    html += '<span class="ht-word">' + escapeHtml(displayWord) + '</span>';
+    html += '<span class="ht-tag">选段</span>';
+    html += "</div>";
+
+    const groups = res.groups || [];
+    if (groups.length) {
+      html += '<div class="ht-body">';
+      for (const g of groups) {
+        const cls = g.isSelection ? "ht-row ht-row-selection" : (g.isContext ? "ht-row ht-row-context" : "ht-row");
+        html += '<div class="' + cls + '">';
+        if (g.pos) html += '<span class="ht-pos">' + escapeHtml(g.pos) + "</span>";
+        html += '<span class="ht-def">' + escapeHtml(g.text) + "</span>";
+        html += "</div>";
+      }
+      html += "</div>";
+    } else {
+      html += '<div class="ht-body"><div class="ht-row ht-row-selection"><span class="ht-def">' +
+        escapeHtml(res.plain || "无译文") + "</span></div></div>";
+    }
+
+    const channelName = { google: "Google", mymemory: "MyMemory" }[res.channel] || "";
+    html += '<div class="ht-foot"><span class="ht-badge ht-badge-online">在线翻译' +
+      (channelName ? " · " + channelName : "") + "</span></div>";
 
     el.innerHTML = html;
     positionBubble(el);
@@ -811,9 +849,113 @@
   }
 
   /**
+   * 把选区扩展到句子边界，返回扩展后的文本及其对应范围。
+   *
+   * 为什么扩展到句子：
+   *   "looking forward to hearing from you" 孤立翻译不会带上信件语气，
+   *   但拿到完整句子 "I would be looking forward to hearing from you."
+   *   后 Google Translate 能正确判断这是书信结尾，译为"期待收到您的来信"。
+   *
+   * 边界判定：向前找句子起始（上一个 .!? 或段落起始后第一个大写字母），
+   * 向后找 .!? 或段落结尾。扩展范围上限 500 字符防止过长。
+   *
+   * @param {Range} range 选区的 Range 对象
+   * @returns {{text:string, startInNode:number, endInNode:number}|null}
+   */
+  function extendToSentenceRange(range) {
+    const node = range.startContainer;
+    if (!node || node.nodeType !== Node.TEXT_NODE || node !== range.endContainer) return null;
+
+    const text = node.nodeValue;
+    let start = range.startOffset;
+    let end = range.endOffset;
+    const MAX_EXTEND = 500;
+
+    // 向前找：上一个句子结束符 + 空白之后
+    let s = start;
+    // 跳过前面的空白
+    while (s > 0 && /\s/.test(text[s - 1])) s--;
+    // 往前找句子边界（句子结束符或段落起始）
+    let boundary = -1;
+    for (let i = s - 1; i >= Math.max(0, s - MAX_EXTEND); i--) {
+      if (/[.!?。！？\n\r]/.test(text[i])) { boundary = i + 1; break; }
+    }
+    // 没找到边界就从段落开头（第一个大写或数字）开始
+    if (boundary === -1) {
+      for (let i = 0; i < s; i++) {
+        if (/[A-Z0-9"'("「《]/.test(text[i])) { boundary = i; break; }
+      }
+      if (boundary === -1) boundary = Math.max(0, s - 200);
+    }
+    start = boundary;
+
+    // 向后找：句子结束符
+    let e = end;
+    let eBoundary = text.length;
+    for (let i = e; i < Math.min(text.length, e + MAX_EXTEND); i++) {
+      if (/[.!?。！？\n\r]/.test(text[i])) { eBoundary = i + 1; break; }
+    }
+    end = eBoundary;
+
+    // 最终截取
+    let sentence = text.slice(start, end).trim();
+    if (sentence.length > MAX_EXTEND * 1.2) sentence = sentence.slice(0, MAX_EXTEND);
+    if (!sentence) return null;
+
+    return { text: sentence, startInNode: start, endInNode: end };
+  }
+
+  /**
+   * 从选区所在的文本节点中提取周围段落作为上下文。
+   *
+   * 以选区为中心，前后各扩展一定距离，直到遇到空行或段落边界。
+   * 返回完整段落文本，用于给 Google 翻译提供语境。
+   *
+   * @param {Range} range 选区 Range
+   * @returns {{fullText:string, selStartInFull:number, selEndInFull:number}|null}
+   */
+  function extractParagraphContext(range) {
+    const startNode = range.startContainer;
+    const endNode = range.endContainer;
+    if (!startNode || startNode.nodeType !== Node.TEXT_NODE) return null;
+
+    const selStart = range.startOffset;
+    const selEnd = range.endOffset;
+
+    // 只处理同一文本节点内的选区（跨节点处理过于复杂，且 Google 整段翻译已足够好）
+    if (startNode !== endNode) return null;
+
+    const text = startNode.nodeValue;
+    // 向前找段落边界（空行或段落起始标记）
+    let pStart = 0;
+    for (let i = Math.max(0, selStart - 300); i < selStart; i++) {
+      if ((text[i] === '\n' && text[i + 1] === '\n') || text[i] === '\n') {
+        // 段落起始：双换行 或 单换行后紧跟大写/数字
+        if (i > 0 && text[i - 1] !== '\n') { pStart = i + 1; break; }
+      }
+    }
+    // 向后找段落边界
+    let pEnd = text.length;
+    for (let i = Math.min(text.length, selEnd + 300); i > selEnd; i--) {
+      if (text[i] === '\n' && (i + 1 < text.length && text[i + 1] === '\n')) { pEnd = i; break; }
+    }
+
+    const full = text.slice(pStart, pEnd).trim();
+    if (!full || full.length < 3) return null;
+
+    // 计算选区在 full 中的偏移
+    const trimmedOffset = text.slice(pStart).length - text.slice(pStart).trimStart().length;
+    const selStartInFull = selStart - pStart - trimmedOffset;
+    const selEndInFull = selEnd - pStart - trimmedOffset;
+
+    return { fullText: full, selStartInFull, selEndInFull };
+  }
+
+  /**
    * 取当前选区文本，去标点 → 决定走单词查词库还是整句走在线。
    * 单词（1 段）：复用 translateWord 流程，命中本地词库或在线兜底
-   * 多词（≥2 段）：直接走 HT_TRANSLATE（单词组合不是固定词组，词库不会收录）
+   * 多词（≥2 段）：扩展到完整句子 + 提取段落上下文，走 HT_TRANSLATE_CONTEXT
+   *   让 Google 拿到完整语境，返回更准确的译文；同时返回"选区对应译文"
    */
   function querySelection() {
     const sel = window.getSelection ? window.getSelection() : null;
@@ -828,7 +970,8 @@
     if (!cleaned) return;
     // 必须以英文字母开头（避免选中整段中文也触发）
     if (!/^[A-Za-z]/.test(cleaned)) return;
-    if (cleaned.length > 200) return;  // 过长不查询
+    // 选段长度上限 2000 字符（段落级别，句子一般在 100-500 之间）
+    if (cleaned.length > 2000) return;
 
     // 去重：刚刚查过的不再查（双击后 mouseup 触发的二次 selection 同文）
     const ck = cleaned.toLowerCase();
@@ -858,7 +1001,15 @@
       // 单词：走完整的 translateWord 流程（含本地查词 + 在线兜底 + 缓存）
       translateWord(segs[0], phrases).catch(() => {});
     } else {
-      // 多词：直接发 HT_TRANSLATE（词库不收录任意组合）
+      // 多词：扩展到句子边界 + 提取段落上下文
+      const range = sel.getRangeAt(0);
+      const sentenceInfo = extendToSentenceRange(range);
+      const contextInfo = extractParagraphContext(range);
+
+      // 如果选区本身已经足够长（≥50 词或 ≥300 字符），就直接用选区文本翻译
+      const isSelfContained = cleaned.split(/\s+/).length >= 50 || cleaned.length >= 300;
+      const textToTranslate = isSelfContained ? cleaned : (sentenceInfo ? sentenceInfo.text : cleaned);
+
       if (!state.onlineFallback) {
         renderResult({
           word: cleaned, display: cleaned, groups: [],
@@ -867,13 +1018,83 @@
         showBubble();
         return;
       }
-      // 不命中缓存时先显示加载态，再请求在线
-      const key = ck + "\u0000";
+
+      const key = ck + "\u0000" + textToTranslate.length;
       const cached = cacheGet(key);
       if (cached) { renderResult(cached); showBubble(); return; }
+
       renderLoading(cleaned, "查询中…");
       showBubble();
-      requestOnline(cleaned, ++state.reqSeq, false, key);
+
+      // 构造带上下文的消息：selection 是用户选中的原文，fullText 是完整段落/句子
+      const msgPayload = {
+        type: "HT_TRANSLATE",
+        word: textToTranslate,           // 真正发给 Google 翻译的文本（句子/段落级别）
+        selection: cleaned,              // 用户原始选中的片段（用于在译文中定位）
+        context: contextInfo ? contextInfo.fullText : null, // 段落上下文（如果有）
+        selStartInFull: contextInfo ? contextInfo.selStartInFull : -1,
+        selEndInFull: contextInfo ? contextInfo.selEndInFull : -1,
+        extended: false
+      };
+
+      requestOnlineWithContext(msgPayload, key, ++state.reqSeq);
+    }
+  }
+
+  /**
+   * 带上下文的在线翻译请求。
+   *
+   * 后台收到消息后会把 word（句子/段落）发给 Google，返回整段译文。
+   * 我们再从中定位 selection 对应的译文片段，同时也展示完整上下文译文。
+   */
+  function requestOnlineWithContext(msgPayload, cacheKey, seq) {
+    const loadingTimer = setTimeout(() => {
+      if (seq !== state.reqSeq) return;
+      renderLoading(msgPayload.selection, "查询中…");
+      showBubble();
+    }, 150);
+
+    try {
+      chrome.runtime.sendMessage(msgPayload, resp => {
+        clearTimeout(loadingTimer);
+        if (seq !== state.reqSeq) return;
+        if (chrome.runtime.lastError) {
+          renderError(msgPayload.selection, "翻译失败：扩展上下文失效，请刷新页面");
+          return;
+        }
+        if (!resp || !resp.ok) {
+          // 失败时用原始选段重试（不带 context 参数）
+          requestOnline(msgPayload.selection, seq, true, cacheKey);
+          return;
+        }
+        // 构造渲染结果：包含完整译文 + 选段译文
+        const res = {
+          word: msgPayload.selection,
+          display: msgPayload.selection,
+          phonetic: "",
+          // groups 的第一个元素放选段译文（高亮），后面放完整上下文译文（弱色）
+          groups: resp.selectionTranslated
+            ? [
+                { pos: "选段译文", text: resp.selectionTranslated, isSelection: true },
+                ...(resp.fullTranslated && resp.fullTranslated !== resp.selectionTranslated
+                  ? [{ pos: "完整译文", text: resp.fullTranslated, isContext: true }]
+                  : [])
+              ]
+            : [{ pos: "", text: resp.plain || "", isSelection: true }],
+          plain: resp.plain || "",
+          source: "online",
+          channel: resp.source || "",
+          // 保留完整译文信息供渲染
+          fullTranslation: resp.fullTranslated || "",
+          selectionTranslation: resp.selectionTranslated || ""
+        };
+        cacheSet(cacheKey, res);
+        renderSelectionResult(res);
+        showBubble();
+      });
+    } catch (err) {
+      clearTimeout(loadingTimer);
+      renderError(msgPayload.selection, "扩展已更新，请刷新页面（F5）后使用");
     }
   }
 

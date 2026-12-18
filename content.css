@@ -175,6 +175,78 @@
   background: rgba(150, 100, 255, 0.16) !important;
 }
 
+/* ===== 选段翻译专用样式 ===== */
+
+/* 选段标题行：较小字号 + 标签 */
+.ht-bubble .ht-head-selection {
+  gap: 5px !important;
+  margin-bottom: 6px !important;
+}
+.ht-bubble .ht-head-selection .ht-word {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  max-height: 2.8em !important;
+  overflow: hidden !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  opacity: 0.85 !important;
+}
+
+/* "选段"标签 */
+.ht-bubble .ht-tag {
+  flex: 0 0 auto !important;
+  display: inline-block !important;
+  margin-left: auto !important;
+  padding: 0 6px !important;
+  font-size: 10px !important;
+  line-height: 16px !important;
+  color: #8fd0ff !important;
+  background: rgba(80, 160, 255, 0.15) !important;
+  border: 1px solid rgba(80, 160, 255, 0.3) !important;
+  border-radius: 4px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.3px !important;
+  user-select: none !important;
+}
+
+/* 选段译文行：蓝色左边框 + 白色文字（最醒目） */
+.ht-bubble .ht-row-selection {
+  background: rgba(80, 160, 255, 0.1) !important;
+  border-left: 2px solid #4a8cff !important;
+  border-radius: 0 4px 4px 0 !important;
+  padding: 4px 6px !important;
+  margin: 3px 0 !important;
+}
+.ht-bubble .ht-row-selection .ht-def {
+  color: #ffffff !important;
+  font-weight: 500 !important;
+}
+.ht-bubble .ht-row-selection .ht-pos {
+  color: #4a8cff !important;
+  background: rgba(80, 160, 255, 0.22) !important;
+}
+
+/* 完整上下文译文行：低对比度（灰色文字 + 虚线分隔） */
+.ht-bubble .ht-row-context {
+  margin-top: 6px !important;
+  padding-top: 6px !important;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12) !important;
+}
+.ht-bubble .ht-row-context .ht-pos {
+  color: #7d8596 !important;
+  background: transparent !important;
+  border: none !important;
+  min-width: auto !important;
+  padding: 0 4px 0 0 !important;
+  font-style: normal !important;
+}
+.ht-bubble .ht-row-context .ht-def {
+  color: #9aa3b2 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
 /* ===== 悬浮球 ===== */
 .ht-ball {
   position: fixed !important;

@@ -33,7 +33,7 @@
 // 注意：四个文件都是顶层 var 声明，作用域是 worker 全局，重复 importScripts 无害。
 importScripts("dict.js", "dict-extra.js", "dict-phrase.js", "dict-lookup.js");
 
-const HT_BG_VERSION = "1.5.0";
+const HT_BG_VERSION = "1.6.0";
 
 // dict.js / dict-extra.js / dict-phrase.js 末尾都有「仅保留合法键」的自检，
 // 这里再兜一层：确认词库真的可用，否则把查词请求直接判为未命中（走在线兜底）。
@@ -471,9 +471,46 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.type === "HT_TRANSLATE") {
     const w = String(msg.word || "").trim();
+    const selection = msg.selection ? String(msg.selection).trim() : w;
+    const isWithContext = !!(msg.context && msg.context !== w) || (selection !== w && selection.length > 0);
+
+    // 带上下文翻译：同时翻译"完整句/段落"和"用户选中片段"
+    // 两者并行请求，各自竞速通道，取最快结果
+    if (isWithContext) {
+      Promise.all([
+        // 完整文本翻译（带上下文）
+        translate(w, { extended: msg.extended === true }),
+        // 选段原文翻译（独立请求，保证精确对应）
+        selection !== w ? translate(selection, { extended: msg.extended === true }) : Promise.resolve(null)
+      ]).then(([fullRes, selRes]) => {
+        const combinedOk = (fullRes && fullRes.ok) || (selRes && selRes.ok);
+        if (!combinedOk) {
+          sendResponse({ ok: false, error: (fullRes && fullRes.error) || (selRes && selRes.error) || "翻译失败" });
+          return;
+        }
+        const response = { ok: true, source: "google" };
+        if (fullRes && fullRes.ok) response.fullTranslated = fullRes.plain;
+        if (selRes && selRes.ok) {
+          response.selectionTranslated = selRes.plain;
+          response.plain = selRes.plain;
+        } else if (fullRes && fullRes.ok) {
+          // 选段翻译失败则用完整译文（可能不完全对应，但总比没有好）
+          response.selectionTranslated = fullRes.plain;
+          response.plain = fullRes.plain;
+        }
+        // 异步记录（优先选段译文）
+        recordHistory(selection, {
+          plain: response.selectionTranslated,
+          source: "online"
+        });
+        sendResponse(response);
+      }).catch(e => sendResponse({ ok: false, error: String(e && e.message ? e.message : e) }));
+      return true; // 异步响应
+    }
+
+    // 普通翻译（无上下文）：走原有流程
     translate(w, { extended: msg.extended === true })
       .then(res => {
-        // 在线翻译成功 → 异步落到生词本
         if (res && res.ok) recordHistory(w, res);
         sendResponse(res);
       })
