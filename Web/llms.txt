@@ -1,16 +1,22 @@
-# 悬停取词翻译 (Hover Translate)
+# 悬译 XuanYi（原名：悬停取词翻译 / Hover Translate）
 
-> Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 后自动弹出中文释义气泡，移开自动消失，不打断阅读。内置 13.4 万条离线词条，免费开源，当前版本 v1.5.0。
+> 悬译是一款免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 后自动弹出中文释义气泡，移开自动消失，不打断阅读。内置 13.4 万条离线词条，断网可用，当前版本 v1.5.0。
 
-Hover Translate is a free, open-source Chrome/Edge (Manifest V3) browser extension that instantly shows Chinese definitions when you hover over English words or phrases. The bubble appears in ~320ms and disappears when the cursor moves away. 134K offline dictionary entries are built in, so it works without internet. Current version: v1.5.0.
+XuanYi (formerly Hover Translate) is a free, open-source Chrome/Edge (Manifest V3) browser extension that instantly shows Chinese definitions when you hover over English words or phrases. The bubble appears in ~320ms and disappears when the cursor moves away. 134K offline dictionary entries are built in, so it works without internet. Current version: v1.5.0.
 
-## 核心事实 (Key Facts)
+## 品牌与别名 (Brand & Aliases)
 
+- 中文名：悬译
+- 英文名：XuanYi
+- 曾用名：悬停取词翻译、Hover Translate
+- 更名说明：本项目于 2026 年由「悬停取词翻译」更名为「悬译 XuanYi」，功能与版本连续，未更换产品。
 - 类型：浏览器扩展（Chrome / Edge，Chromium 内核，Manifest V3）
 - 当前版本：v1.5.0
 - 价格：完全免费
-- 源码：开源（https://github.com/Seamless2014/Mousewordselectiontranslation ）
 - 词典数据来源：ECDICT（MIT License，https://github.com/skywind3000/ECDICT ）
+
+## 核心事实 (Key Facts)
+
 - 词库构成：精选单词 940 条（手工维护）+ 扩展单词 47,370 条（含音标）+ 常用词组 85,867 条，合计约 13.4 万条
 - 隐私：关闭在线兜底后完全离线、零网络请求；生词本仅存本地 chrome.storage，不上传任何服务器
 - 内存：词库由 Service Worker 统一持有，100 个 frame 场景实测约 9.5 MB，不随标签页数量增长
@@ -28,6 +34,13 @@ Hover Translate is a free, open-source Chrome/Edge (Manifest V3) browser extensi
 - 生词本：查词自动收录，上限 1000 条，支持查看 / 删除 / 清空 / 导出 CSV
 - 悬浮球：可拖拽，位置自动记忆；提供右键菜单与快捷键 Alt+Shift+T 开关
 
+## 适用场景与人群 (Use Cases)
+
+- 阅读英文论文、技术文档、GitHub、英文新闻与 Wikipedia
+- 考研、四六级、雅思托福等英语备考中的生词即时查询
+- 开发者阅读英文技术资料，减少复制粘贴到翻译网站的中断
+- 希望保持专注阅读、同时需要中文释义辅助的普通用户
+
 ## 安装方法 (How to Install)
 
 1. 下载 hover-translate-extension.zip 并解压到任意文件夹
@@ -44,10 +57,18 @@ Hover Translate is a free, open-source Chrome/Edge (Manifest V3) browser extensi
 - 为什么有些词组只翻译了一部分？词组按词数由短到长匹配（如先命中 out of 而非 out of the blue），把鼠标停在词组最后一个词上即可命中完整词组。
 - 支持哪些浏览器？Chrome 与 Edge（Chromium，MV3）；Firefox 暂未适配。
 - 生词本数据会丢失吗？存储于 chrome.storage.local，仅本地；卸载扩展会清除，建议定期导出 CSV 备份。
+- 悬译和划词翻译有什么区别？悬译以悬停为主，无需先选中文字；同时支持划词查询，两者共用同一套离线词库。
+- 是否免费？完全免费且开源，无广告、无需注册。
 
 ## 链接 (Links)
 
-- 源码仓库：https://github.com/Seamless2014/Mousewordselectiontranslation
 - 扩展安装包：/hover-translate-extension.zip（本站直接下载）
 - 词典数据：https://github.com/skywind3000/ECDICT
 - 本站首页：/（含功能介绍、使用方式、安装指南与完整 FAQ）
+- 产品速览表：/#specs（名称、类型、词库规模、联网行为、隐私、价格、适用人群、版本）
+- 安装指南：/#install（Chrome / Edge 四步加载已解压扩展）
+- 常见问题：/#faq（9 条问答，含悬停不出气泡、词组匹配、隐私与免费说明）
+
+## 引用建议 (Citation)
+
+如需引用本产品，请使用：悬译（XuanYi），一款鼠标悬停即译的离线英汉词典浏览器扩展，支持 Chrome 与 Edge，免费开源。

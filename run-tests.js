@@ -79,7 +79,7 @@ if (!selected.length) {
 }
 
 console.log("=".repeat(64));
-console.log("悬停取词翻译 —— 测试总入口");
+console.log("悬译 XuanYi —— 测试总入口");
 console.log("=".repeat(64));
 console.log("Node       : " + process.version);
 console.log("jsdom 位置 : " + (jsdomRoot || "未找到（依赖 jsdom 的套件会跳过）"));

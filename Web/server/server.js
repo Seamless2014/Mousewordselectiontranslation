@@ -1,5 +1,5 @@
 /**
- * server.js — 悬停取词翻译 · 产品官网 + 访客统计后端（零依赖）
+ * server.js — 悬译 XuanYi · 产品官网 + 访客统计后端（零依赖）
  *
  * 启动：node Web/server/server.js   （或 npm start --prefix Web/server）
  * 访问：http://localhost:8090
@@ -180,16 +180,33 @@ function renderIndex(buf) {
   return Buffer.from(html, 'utf8');
 }
 
-/** 动态 robots.txt：全站可抓取，后台与 API 禁止索引 */
+/** 动态 robots.txt：全站可抓取，后台与 API 禁止索引；AI / GEO 爬虫明确放行公开内容 */
 function serveRobots(res) {
+  const disallow = ['/admin.html', '/admin.js', '/api/', '/server/'];
   const lines = [
+    '# 悬译 XuanYi 官网',
     'User-agent: *',
     'Allow: /',
-    'Disallow: /admin.html',
-    'Disallow: /admin.js',
-    'Disallow: /api/',
+    ...disallow.map((p) => 'Disallow: ' + p),
+    '',
+    '# AI / GEO 爬虫：允许抓取公开内容（便于生成式搜索收录与引用）',
     '',
   ];
+  const aiBots = [
+    'GPTBot',
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    'ClaudeBot',
+    'PerplexityBot',
+    'Google-Extended',
+    'Applebot-Extended',
+    'Bytespider',
+    'CCBot',
+  ];
+  aiBots.forEach((bot) => {
+    lines.push('User-agent: ' + bot, 'Allow: /', ...disallow.map((p) => 'Disallow: ' + p), '');
+  });
+  lines.push('# 机器可读站点摘要：/llms.txt', '');
   if (SITE_URL) lines.push('Sitemap: ' + SITE_URL + '/sitemap.xml', '');
   res.writeHead(200, {
     'Content-Type': 'text/plain; charset=utf-8',
@@ -378,7 +395,7 @@ const server = http.createServer((req, res) => {
 const boot = store.load();
 server.listen(PORT, () => {
   console.log('==============================================');
-  console.log('  悬停取词翻译 · 产品官网 + 访客统计');
+  console.log('  悬译 XuanYi · 产品官网 + 访客统计');
   console.log(`  网站首页 : http://localhost:${PORT}/`);
   console.log(`  访客后台 : http://localhost:${PORT}/admin.html`);
   console.log(`  管理口令 : ${config.adminPassword}（可在 Web/server/config.json 修改）`);

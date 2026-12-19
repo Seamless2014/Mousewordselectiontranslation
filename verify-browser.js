@@ -330,7 +330,7 @@ function startServer() {
 
     // 检查两条控制台日志（v1.2.0 的标志性输出）
     // 注意：第一条日志用了 %c 格式串，m.text() 会把 %c 与样式串一起带出来，故只匹配关键词
-    const injectedLog = consoleLogs.find(l => /悬停取词翻译.*已加载/.test(l));
+    const injectedLog = consoleLogs.find(l => /悬译.*已加载/.test(l));
     const dictLog = consoleLogs.find(l => /离线词库已就绪/.test(l));
     ok("content script 已注入并打印加载日志", !!injectedLog, injectedLog || "未捕获");
     ok("打印「离线词库已就绪」并含正确词条数", !!dictLog && /940/.test(dictLog) && /47370/.test(dictLog), dictLog || "未捕获");

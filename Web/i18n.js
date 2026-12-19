@@ -1,5 +1,5 @@
 /**
- * i18n.js — 悬停取词翻译官网 / 访客统计后台 的中英文切换
+ * i18n.js — 悬译 XuanYi 官网 / 访客统计后台 的中英文切换
  *
  * 设计：
  *  - 以「中文原串」为 key 的字典，values 为英文；t(key) 按当前语言返回。
@@ -20,9 +20,9 @@
   /* ============ 中文 → English（纯文本） ============ */
   var dict = {
     /* ---- 首页：标题 / 导航 ---- */
-    "悬停取词翻译 — 鼠标悬停，即时翻译英文单词": "Hover Translate — Instant English word translation on hover",
-    "浏览器扩展，鼠标悬停在英文单词或词组上自动显示中文释义。内置 13.4 万条离线词条，移开自动消失，不打断阅读。": "A browser extension that instantly shows Chinese definitions when you hover over English words or phrases. 134K offline entries built in; the bubble fades away without interrupting your reading.",
-    "悬停取词翻译": "Hover Translate",
+    "悬译 XuanYi — 鼠标悬停即时翻译｜离线英汉词典扩展": "XuanYi — Instant hover translation & offline English-Chinese dictionary extension",
+    "悬译（XuanYi）是免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 自动弹出中文释义；内置 13.4 万条离线词条，断网可用，移开即消失，不打断阅读。支持划词查询、生词本与发音。": "XuanYi is a free Chrome/Edge extension: hover over an English word or phrase and a Chinese definition appears in about 320ms. It ships with 134K offline entries, works without internet, and disappears as soon as you move away — without interrupting your reading. Selection lookup, a vocabulary book and pronunciation are included.",
+    "悬译 XuanYi": "XuanYi",
     "功能": "Features",
     "使用方式": "How to Use",
     "常见问题": "FAQ",
@@ -125,7 +125,6 @@
     /* ---- 首页：安装 ---- */
     "下载并安装扩展": "Download and install the extension",
     "免费、开源、无广告。下载 ZIP 后按下方步骤加载到浏览器即可。": "Free, open source and ad-free. Download the ZIP and follow the steps below to load it into your browser.",
-    "GitHub 源码": "GitHub Source",
     "解压下载的 ZIP": "Extract the downloaded ZIP",
     "打开扩展管理页": "Open the extensions page",
     "开启开发者模式": "Enable Developer mode",
@@ -133,6 +132,27 @@
     "加载已解压的扩展": "Load the unpacked extension",
     "点击「加载已解压的扩展程序」，选择第 1 步解压后的文件夹，完成安装。": "Click “Load unpacked” and select the folder extracted in step 1 to finish the installation.",
     "安装后刷新已打开的英文网页，鼠标悬停到单词上即可使用。建议将扩展固定到工具栏。": "After installing, refresh any open English pages and hover over words to use it. Pinning the extension to the toolbar is recommended.",
+
+    /* ---- 首页：产品速览 ---- */
+    "产品速览": "Product Overview",
+    "悬译 XuanYi 关键信息一览": "XuanYi at a Glance",
+    "一张表快速了解产品规格、词库规模与数据边界。": "A quick reference to the product's specs, dictionary size and data boundaries.",
+    "产品名称": "Product name",
+    "悬译 XuanYi（原名：悬停取词翻译 / Hover Translate）": "XuanYi (formerly Hover Translate)",
+    "产品类型": "Product type",
+    "Chrome / Edge 浏览器扩展（Chromium 内核，Manifest V3）": "Chrome / Edge browser extension (Chromium, Manifest V3)",
+    "核心能力": "Core capabilities",
+    "鼠标悬停即时翻译、划词查询、词组识别、词形还原、单词发音、生词本": "Instant hover translation, selection lookup, phrase recognition, lemmatization, pronunciation and a vocabulary book",
+    "约 13.4 万条：精选单词 940 条 + 扩展单词 47,370 条 + 常用词组 85,867 条": "About 134,000 entries: 940 curated words + 47,370 extended words + 85,867 common phrases",
+    "联网行为": "Network behavior",
+    "默认使用本地词库；仅当词条未收录时调用在线兜底，可在设置中关闭": "Uses the local dictionary by default; online fallback runs only when an entry is missing and can be turned off in the settings",
+    "数据与隐私": "Data & privacy",
+    "无需注册；生词本仅保存在本地；在线兜底时仅发送待查词条": "No sign-up; the vocabulary book is stored locally only; online fallback sends only the word being looked up",
+    "价格": "Price",
+    "完全免费，无广告": "Completely free, no ads",
+    "适用人群": "Who it is for",
+    "考研、四六级、雅思托福备考；论文与技术文档阅读；英文新闻与 GitHub 阅读": "Exam preparation (postgraduate entrance exam, CET-4/6, IELTS, TOEFL); reading papers and technical docs; reading English news and GitHub",
+    "当前版本": "Current version",
 
     /* ---- 首页：FAQ ---- */
     "你可能想知道的": "Things you might want to know",
@@ -148,6 +168,12 @@
     "支持 Chrome 和 Edge（基于 Chromium 的浏览器），使用 Manifest V3 规范。需要浏览器版本支持 Service Worker 和 chrome.storage API。Firefox 暂未官方适配。": "Chrome and Edge (Chromium-based browsers) are supported, using the Manifest V3 spec. The browser version must support Service Worker and the chrome.storage API. Firefox is not officially supported yet.",
     "生词本的数据会丢失吗？": "Will my vocabulary book data be lost?",
     "生词本存储在 chrome.storage.local，仅本地保存。上限 1000 条，超出后淘汰最旧记录。你可以随时在 popup 中导出为 CSV 文件备份。卸载扩展会清除本地数据，建议定期导出。": "The vocabulary book is stored in chrome.storage.local, locally only. The limit is 1000 entries, beyond which the oldest records are dropped. You can export it to a CSV file for backup from the popup at any time. Uninstalling the extension clears local data, so regular exports are recommended.",
+    "悬译和划词翻译有什么区别？": "How is XuanYi different from selection translation?",
+    "悬译以鼠标悬停为主：停在单词或词组上约 320ms 即显示释义，移开自动消失，不需要先选中文字；同时也支持划词查询——选中一段文字后同样会弹出释义气泡。两者共用同一套 13.4 万条离线词库。": "XuanYi is built around hover: rest the cursor on a word or phrase for about 320ms and the definition appears, then disappears when you move away — no need to select anything first. It also supports selection lookup: select a piece of text and the definition bubble appears as well. Both use the same 134K offline dictionary.",
+    "悬译适合哪些人使用？": "Who is XuanYi for?",
+    "适合经常阅读英文资料的人：考研、四六级、雅思托福备考者，阅读论文与英文文档的学生和研究者，查看英文技术文档、GitHub 与英文新闻的开发者，以及希望减少复制粘贴、保持专注阅读的普通用户。": "It is for anyone who reads English regularly: students preparing for exams such as IELTS, TOEFL or the Chinese postgraduate entrance exam; students and researchers reading papers and English documents; developers reading technical docs, GitHub and English news; and general users who want less copy-pasting and more focused reading.",
+    "悬译是免费的吗？": "Is XuanYi free?",
+    "悬译完全免费且开源，扩展不含广告、无需注册。词典数据来自 MIT 协议的 ECDICT。在线兜底仅在本地词库未收录时触发，可在设置中关闭。": "XuanYi is completely free and open source, with no ads and no sign-up. The dictionary data comes from ECDICT under the MIT license. Online fallback only runs when a word is missing from the local dictionary and can be turned off in the settings.",
 
     /* ---- 首页：联系我们 ---- */
     "联系我们": "Contact Us",
@@ -168,11 +194,11 @@
     "安装": "Install",
     "ECDICT 词库": "ECDICT Dictionary",
     "鼠标悬停英文单词或词组，即时显示中文释义。内置 13.4 万条离线词条，移开自动消失，不打断阅读。": "Hover over an English word or phrase to instantly see the Chinese definition. 134K offline entries built in; the bubble fades away without interrupting your reading.",
-    "© 2026 悬停取词翻译 · 开源免费": "© 2026 Hover Translate · Open source & free",
+    "© 2026 悬译 XuanYi · 开源免费": "© 2026 XuanYi · Open source & free",
     "使用 ECDICT (MIT) 词库数据": "Uses ECDICT (MIT) dictionary data",
 
     /* ---- 后台：登录 ---- */
-    "访客统计后台 · 悬停取词翻译": "Visitor Analytics · Hover Translate",
+    "访客统计后台 · 悬译 XuanYi": "Visitor Analytics · XuanYi",
     "访客统计后台": "Visitor Analytics",
     "仅站点管理员可访问，访客无法看到此页面。": "Accessible only to site admins. Visitors cannot see this page.",
     "管理口令": "Admin password",

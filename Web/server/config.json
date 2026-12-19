@@ -1,7 +1,7 @@
-{
-  "port": 8090,
-  "adminPassword": "admin123",
-  "tokenTtlMs": 86400000,
-  "geoTimeoutMs": 4000,
-  "siteUrl": ""
+﻿{
+    "port":  8090,
+    "adminPassword":  "admin123",
+    "tokenTtlMs":  86400000,
+    "geoTimeoutMs":  4000,
+    "siteUrl":  "https://translate.hnyingyou.cn"
 }
