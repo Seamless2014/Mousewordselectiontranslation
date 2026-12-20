@@ -1,8 +1,8 @@
 # 悬译 XuanYi（原名：悬停取词翻译 / Hover Translate）
 
-> 悬译是一款免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 后自动弹出中文释义气泡，移开自动消失，不打断阅读。内置 13.4 万条离线词条，断网可用，当前版本 v1.5.0。
+> 悬译是一款免费的 Chrome/Edge 浏览器扩展：鼠标悬停在英文单词或词组上，约 320ms 后自动弹出中文释义气泡，移开自动消失，不打断阅读。内置 13.4 万条离线词条，断网可用，当前版本 v1.6.0。
 
-XuanYi (formerly Hover Translate) is a free, open-source Chrome/Edge (Manifest V3) browser extension that instantly shows Chinese definitions when you hover over English words or phrases. The bubble appears in ~320ms and disappears when the cursor moves away. 134K offline dictionary entries are built in, so it works without internet. Current version: v1.5.0.
+XuanYi (formerly Hover Translate) is a free, open-source Chrome/Edge (Manifest V3) browser extension that instantly shows Chinese definitions when you hover over English words or phrases. The bubble appears in ~320ms and disappears when the cursor moves away. 134K offline dictionary entries are built in, so it works without internet. Current version: v1.6.0.
 
 ## 品牌与别名 (Brand & Aliases)
 
@@ -11,7 +11,7 @@ XuanYi (formerly Hover Translate) is a free, open-source Chrome/Edge (Manifest V
 - 曾用名：悬停取词翻译、Hover Translate
 - 更名说明：本项目于 2026 年由「悬停取词翻译」更名为「悬译 XuanYi」，功能与版本连续，未更换产品。
 - 类型：浏览器扩展（Chrome / Edge，Chromium 内核，Manifest V3）
-- 当前版本：v1.5.0
+- 当前版本：v1.6.0
 - 价格：完全免费
 - 词典数据来源：ECDICT（MIT License，https://github.com/skywind3000/ECDICT ）
 

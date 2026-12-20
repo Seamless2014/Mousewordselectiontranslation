@@ -29,7 +29,7 @@
     "立即安装": "Install Now",
 
     /* ---- 首页：Hero ---- */
-    "v1.5.0 现已发布 · 生词本 / 发音 / 划词查询": "v1.5.0 released · Vocabulary / Pronunciation / Selection lookup",
+    "v1.6.0 现已发布 · 生词本 / 发音 / 划词查询": "v1.6.0 released · Vocabulary / Pronunciation / Selection lookup",
     "鼠标悬停，": "Hover your mouse,",
     "即时翻译英文单词": "translate English instantly",
     "看英文文档不必再复制粘贴到翻译网站。停在单词上约 320ms 自动弹出中文释义，移开自动消失——不打断你的阅读节奏。": "No more copying text into translation sites. Rest a word for about 320ms and the Chinese definition pops up automatically, then disappears when you move away — without breaking your reading flow.",
