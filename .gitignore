@@ -21,6 +21,9 @@ verify-browser-result.json
 verify-v150-result.json
 verify-iframe-integration-result.json
 
+# 演示截图（本地验证产物，不入库）
+demo-shots/
+
 # Trae IDE 临时目录
 .trae-html-share-packages/
 
