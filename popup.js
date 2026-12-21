@@ -39,6 +39,9 @@
 
   /** 加载语言包；失败时 resolve(false)，后续一律回落到 chrome.i18n */
   function loadUiPack(lang) {
+    // 目录名必须在白名单内：非法值（旧版本写入/手工改 storage）会 404，
+    // 既污染控制台又让 t() 在所有语言下都掉到中文兜底。
+    if (UI_LANGS.indexOf(lang) < 0) return Promise.resolve(false);
     return fetch(chrome.runtime.getURL("_locales/" + lang + "/messages.json"))
       .then(r => (r && r.ok ? r.json() : null))
       .then(pack => { uiPack = pack || null; return !!pack; })
@@ -539,11 +542,14 @@
     chrome.storage.sync.get({ uiLang: "auto" }, stored => {
       if (chrome.runtime.lastError) void chrome.runtime.lastError;
       const val = (stored && stored.uiLang) || "auto";
+      // 非法值（旧版本/手工改 storage）按 auto 处理：既不请求不存在的语言包，
+      // 也避免把 "xx-YY" 直接写进 <html lang>。
+      const uiLangValue = val === "auto" || UI_LANGS.indexOf(val) >= 0 ? val : "auto";
       let ui = "";
       try {
         ui = (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || "";
       } catch (_) {}
-      const lang = val === "auto" ? resolveUiLang(ui) : val;
+      const lang = uiLangValue === "auto" ? resolveUiLang(ui) : uiLangValue;
       try {
         document.documentElement.lang = lang.replace("_", "-");
       } catch (_) {}

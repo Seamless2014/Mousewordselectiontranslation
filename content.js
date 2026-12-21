@@ -124,6 +124,8 @@
 
   /** 异步加载指定语言包；失败静默（tt 会回落到 chrome.i18n / 中文兜底） */
   function loadUiPack(lang) {
+    // 目录名必须在白名单内，否则 fetch 必然 404（控制台噪音 + 页面报错）
+    if (UI_LANGS.indexOf(lang) < 0) return;
     try {
       fetch(chrome.runtime.getURL("_locales/" + lang + "/messages.json"))
         .then(r => (r && r.ok ? r.json() : null))
@@ -134,7 +136,9 @@
 
   /** 应用界面语言设置："auto" 跟随浏览器，其余为用户选定的语言包目录名 */
   function applyUiLang(raw) {
-    state.uiLang = raw && raw !== "auto" ? String(raw) : "auto";
+    const value = raw && raw !== "auto" ? String(raw) : "auto";
+    // 非法目录名按 auto 处理，避免向不存在的语言包发请求
+    state.uiLang = value !== "auto" && UI_LANGS.indexOf(value) < 0 ? "auto" : value;
     let lang = state.uiLang;
     if (lang === "auto") {
       let ui = "";

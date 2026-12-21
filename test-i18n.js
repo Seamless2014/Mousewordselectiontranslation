@@ -83,6 +83,21 @@ for (const lang of LOCALES) {
 }
 t("占位符均有声明", badPlaceholder.length === 0, badPlaceholder.join(", "));
 
+// 译文漏写 $COUNT$ / $HOST$ 时不会报错，只会显示「已导出 个单词」这类残句，
+// 因此逐个 key 比对「占位符签名」是否与 en 一致。
+const sigOf = msg => (msg.match(/\$[A-Z_]+\$/g) || []).sort().join(",") +
+  "|" + (msg.match(/\$\d/g) || []).sort().join(",");
+const sigDiff = [];
+for (const lang of LOCALES) {
+  if (lang === "en" || !packs[lang]) continue;
+  for (const k of enKeys) {
+    const a = sigOf((en[k] && en[k].message) || "");
+    const b = sigOf((packs[lang][k] && packs[lang][k].message) || "");
+    if (a !== b) sigDiff.push(lang + ":" + k);
+  }
+}
+t("各语言占位符数量/位置与 en 一致（漏写会显示残句）", sigDiff.length === 0, sigDiff.join(", "));
+
 // --- 5. manifest 接入 ---
 const manifest = readJson(path.join(DIR, "manifest.json"));
 t("manifest 声明 default_locale=en", manifest.default_locale === "en");
@@ -215,6 +230,17 @@ t("content.js 监听目标语言变更（无需刷新页面）",
   /changes\.targetLang\) state\.targetLang = normalizeTargetLang/.test(contentJs));
 t("content.js 监听界面语言变更",
   /changes\.uiLang\)\s*applyUiLang/.test(contentJs));
+
+// 非法语言目录名（旧版本写入 / 手工改 storage）必须规范化为 auto：
+// 否则会 fetch 一个不存在的语言包（404 + 控制台报错），并把脏值写进 <html lang>。
+t("popup.js 启动时把非法 uiLang 规范化为 auto",
+  /UI_LANGS\.indexOf\(val\)\s*>=\s*0\s*\?\s*val\s*:\s*"auto"/.test(popupJs));
+t("popup.js loadUiPack 拒绝非白名单目录名（不发 404 请求）",
+  /function loadUiPack\(lang\)[\s\S]{0,260}UI_LANGS\.indexOf\(lang\)\s*<\s*0/.test(popupJs));
+t("content.js applyUiLang 把非法 uiLang 规范化为 auto",
+  /UI_LANGS\.indexOf\(value\)\s*<\s*0\s*\?\s*"auto"\s*:\s*value/.test(contentJs));
+t("content.js loadUiPack 拒绝非白名单目录名（不发 404 请求）",
+  /function loadUiPack\(lang\)[\s\S]{0,200}UI_LANGS\.indexOf\(lang\)\s*<\s*0/.test(contentJs));
 
 // 非中文目标语言且关闭在线兜底时，要给出明确提示而不是空白
 t("content.js 非中文 + 关闭在线兜底有明确提示",
