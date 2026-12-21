@@ -36,6 +36,10 @@ const CHROMIUM = path.join(
   "chrome.exe"
 );
 
+// 版本号以 manifest 为唯一事实来源：以前这里写死 1.4.0，发版后每次验收都
+// 报一条假失败，掩盖真实回归。
+const MANIFEST = JSON.parse(fs.readFileSync(path.join(__dirname, "manifest.json"), "utf8"));
+
 let pw;
 try {
   pw = require("playwright-core");
@@ -111,7 +115,7 @@ function startServer() {
   const SKIP_MEM = process.argv.includes("--no-memory");
 
   console.log(C.b("\n════════════════════════════════════════════════════════════"));
-  console.log(C.b(" hover-translate v1.4.0 真实 Chromium 验收"));
+  console.log(C.b(" hover-translate v" + MANIFEST.version + " 真实 Chromium 验收"));
   console.log(C.b("════════════════════════════════════════════════════════════"));
   console.log(C.d("  Chromium : " + CHROMIUM));
   console.log(C.d("  扩展目录 : " + EXT_DIR));
@@ -202,7 +206,8 @@ function startServer() {
     ok("精选词库 940 条", swProbe.coreCount === 940, "实际 " + swProbe.coreCount);
     ok("扩展词库 47370 条", swProbe.extraCount === 47370, "实际 " + swProbe.extraCount);
     ok("词组词库 ≥ 8.5 万条", swProbe.phraseCount >= 85000, "实际 " + swProbe.phraseCount);
-    ok("后台版本号 1.4.0", swProbe.version === "1.4.0", "实际 " + swProbe.version);
+    ok("后台版本号与 manifest 一致（" + MANIFEST.version + "）",
+      swProbe.version === MANIFEST.version, "实际 " + swProbe.version);
 
     // ═══════════════ 第 2 步：真实查词（不经过页面，直接打消息契约） ═══════════════
     sec("第 2 步 · HT_LOOKUP / HT_DICT_INFO 消息契约（真实 runtime）");

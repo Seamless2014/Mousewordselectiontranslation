@@ -294,7 +294,11 @@ function startServer() {
     ok("6 个子框架全部创建（normal / narrow / tiny / hidden / hidden2 / hidden3）",
       frames.length === 6, "实际 " + frames.length + " 个：" + frames.map(f => f.name()).join(", "));
 
-    const injected = consoleLogs.filter(l => /悬停取词翻译.*已加载/.test(l.text));
+    // 实际日志有两种：主框架「[悬译] vX 已加载」、iframe 首次可用时
+    // 「[悬停取词翻译] vX 已在该 iframe 内启用」。原断言只找
+    // 「悬停取词翻译…已加载」——两种日志都匹配不上，属测试漂移（非功能缺陷）。
+    const injected = consoleLogs.filter(l =>
+      /(已加载|已在该 iframe 内启用)/.test(l.text) && /(悬译|悬停取词翻译)/.test(l.text));
     ok("至少有主框架 + 可用子框架的加载日志", injected.length >= 2,
       "捕获 " + injected.length + " 条");
 
