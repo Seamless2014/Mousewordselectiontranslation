@@ -281,5 +281,53 @@
   },
   "aboutLicenses": {
     "message": "词典数据来源：ECDICT（MIT 许可）"
+  },
+  "uiLangLabel": {
+    "message": "界面语言"
+  },
+  "uiLangHint": {
+    "message": "本面板与气泡文案的语言，“自动”跟随浏览器。"
+  },
+  "targetLangLabel": {
+    "message": "释义语言"
+  },
+  "targetLangHint": {
+    "message": "释义输出的语言；非中文需开启在线翻译。"
+  },
+  "langAuto": {
+    "message": "自动（跟随浏览器）"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "该释义语言需要开启在线翻译"
   }
 }

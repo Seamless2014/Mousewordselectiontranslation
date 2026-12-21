@@ -1,0 +1,330 @@
+{
+  "extName": {
+    "message": "XuanYi — Dicionário ao passar o mouse"
+  },
+  "extDesc": {
+    "message": "Passe o mouse sobre qualquer palavra ou expressão em inglês e veja a definição na hora. O texto selecionado é traduzido com o contexto da frase. 134 mil entradas off-line incluídas; a tradução on-line é opcional."
+  },
+  "cmdToggle": {
+    "message": "Ativar ou desativar a tradução ao passar o mouse"
+  },
+  "headerSub": {
+    "message": "Passe o mouse sobre uma palavra em inglês para ver a definição"
+  },
+  "masterTitle": {
+    "message": "Interruptor principal"
+  },
+  "onlineLabel": {
+    "message": "Tradução on-line (reserva)"
+  },
+  "onlineHint": {
+    "message": "Consulta on-line quando a palavra não está no dicionário off-line. Desativado, nenhuma requisição é enviada."
+  },
+  "phoneticLabel": {
+    "message": "Mostrar fonética"
+  },
+  "phoneticHint": {
+    "message": "As entradas off-line incluem fonética; os resultados on-line ainda não."
+  },
+  "ttsLabel": {
+    "message": "Mostrar botão de pronúncia"
+  },
+  "ttsHint": {
+    "message": "Adiciona um alto-falante ao balão, usando o sintetizador de voz do navegador."
+  },
+  "selectionLabel": {
+    "message": "Ativar consulta por seleção"
+  },
+  "selectionHint": {
+    "message": "Dê um clique duplo na palavra ou selecione o texto para consultar. A seleção ignora a lista de sites desativados."
+  },
+  "ballLabel": {
+    "message": "Mostrar botão flutuante"
+  },
+  "ballHint": {
+    "message": "Mostra um atalho no canto inferior direito da página."
+  },
+  "delayLabel": {
+    "message": "Atraso do mouse"
+  },
+  "delayHint": {
+    "message": "Tempo que o cursor precisa ficar parado para o balão aparecer. Curto demais causa consultas acidentais."
+  },
+  "dictLabel": {
+    "message": "Dicionário off-line"
+  },
+  "dictHint": {
+    "message": "Palavras e expressões incluídas, busca local sem latência."
+  },
+  "siteLabel": {
+    "message": "Desativar neste site"
+  },
+  "siteHintIdle": {
+    "message": "Deixa de mostrar definições automáticas neste site."
+  },
+  "siteHintDisabled": {
+    "message": "Desativado neste site ($HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "Não foi possível ler o domínio da aba atual."
+  },
+  "siteBtnDisable": {
+    "message": "Desativar"
+  },
+  "siteBtnDisabled": {
+    "message": "Desativado"
+  },
+  "sitesHeader": {
+    "message": "Sites desativados ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "Remover"
+  },
+  "wordsTitle": {
+    "message": "Caderno de palavras"
+  },
+  "wordsRefresh": {
+    "message": "Atualizar"
+  },
+  "wordsExport": {
+    "message": "Exportar"
+  },
+  "wordsClear": {
+    "message": "Limpar"
+  },
+  "wordsHint": {
+    "message": "As palavras consultadas ficam salvas localmente. Nada é enviado."
+  },
+  "wordsEmpty": {
+    "message": "Nenhuma palavra ainda"
+  },
+  "wordsFailed": {
+    "message": "Falha ao carregar"
+  },
+  "wordsDelete": {
+    "message": "Excluir"
+  },
+  "footerHint": {
+    "message": "Atalho <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> para ligar/desligar · o menu de contexto também funciona · <kbd>Esc</kbd> fecha o balão"
+  },
+  "statusSaveFailed": {
+    "message": "Falha ao salvar: "
+  },
+  "statusReadFailed": {
+    "message": "Falha ao carregar as configurações: "
+  },
+  "statusExported": {
+    "message": "$COUNT$ palavras exportadas",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "O caderno de palavras está vazio"
+  },
+  "statusExportFailed": {
+    "message": "Falha ao exportar: "
+  },
+  "statusClearEmpty": {
+    "message": "O caderno de palavras já está vazio"
+  },
+  "confirmClear": {
+    "message": "Limpar as $COUNT$ palavras salvas? Não é possível desfazer.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "Caderno de palavras limpo"
+  },
+  "statusClearFailed": {
+    "message": "Falha ao limpar"
+  },
+  "statusDeleteFailed": {
+    "message": "Falha ao excluir"
+  },
+  "dictNotLoaded": {
+    "message": "Não carregado"
+  },
+  "dictCountValue": {
+    "message": "$COUNT$ entradas",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "Palavras essenciais: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "Palavras estendidas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "Expressões: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "mantido uma única vez no serviço em segundo plano; a memória não cresce com as abas"
+  },
+  "dictCountFallbackTitle": {
+    "message": "O dicionário ainda não está pronto — recarregue a extensão e tente de novo"
+  },
+  "csvHeader": {
+    "message": "Palavra,Fonética,Definição,Origem,Data"
+  },
+  "csvFileName": {
+    "message": "caderno-de-palavras.csv"
+  },
+  "loading": {
+    "message": "Consultando…"
+  },
+  "ttsPlay": {
+    "message": "Clique para pronunciar"
+  },
+  "inflectRoot": {
+    "message": "Raiz: "
+  },
+  "noDefinition": {
+    "message": "Sem definição"
+  },
+  "badgeLocal": {
+    "message": "Off-line"
+  },
+  "badgeExtra": {
+    "message": "Off-line · Estendido"
+  },
+  "badgeCompound": {
+    "message": "Off-line · Composto"
+  },
+  "badgePhrase": {
+    "message": "Off-line · Expressão"
+  },
+  "badgeOnline": {
+    "message": "On-line"
+  },
+  "tagSelection": {
+    "message": "Seleção"
+  },
+  "noTranslation": {
+    "message": "Sem tradução"
+  },
+  "offlineOnly": {
+    "message": "Não está no dicionário off-line (tradução on-line desativada)"
+  },
+  "retrySlow": {
+    "message": "Rede lenta, tentando novamente…"
+  },
+  "errContext": {
+    "message": "Falha na tradução: a extensão foi recarregada, atualize a página"
+  },
+  "errOnline": {
+    "message": "Falha na tradução on-line"
+  },
+  "errReload": {
+    "message": "Extensão atualizada. Atualize a página (F5)."
+  },
+  "selNeedsOnline": {
+    "message": "A tradução da seleção exige a tradução on-line"
+  },
+  "selTranslated": {
+    "message": "Seleção"
+  },
+  "fullTranslated": {
+    "message": "Contexto completo"
+  },
+  "ballTitle": {
+    "message": "XuanYi: clique para ligar/desligar, arraste para mover (Alt+Shift+T)"
+  },
+  "ballOn": {
+    "message": "T"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "Privacidade"
+  },
+  "termsLink": {
+    "message": "Termos"
+  },
+  "aboutLicenses": {
+    "message": "Dados do dicionário: ECDICT (licença MIT)"
+  },
+  "uiLangLabel": {
+    "message": "Idioma da interface"
+  },
+  "uiLangHint": {
+    "message": "Idioma deste painel e do balão. Automático segue o navegador."
+  },
+  "targetLangLabel": {
+    "message": "Idioma das definições"
+  },
+  "targetLangHint": {
+    "message": "Idioma em que as definições aparecem. Idiomas além do chinês usam tradução on-line."
+  },
+  "langAuto": {
+    "message": "Automático (seguir o navegador)"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "Este idioma de definição exige tradução on-line"
+  }
+}

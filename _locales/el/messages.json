@@ -1,0 +1,330 @@
+{
+  "extName": {
+    "message": "XuanYi — Λεξικό με αιώρηση"
+  },
+  "extDesc": {
+    "message": "Αιωρήστε τον κέρσορα σε οποιαδήποτε αγγλική λέξη ή φράση και δείτε αμέσως τη σημασία της. Το επιλεγμένο κείμενο μεταφράζεται με βάση τα συμφραζόμενα της πρότασης. Περιλαμβάνονται 134 χιλ. καταχωρίσεις εκτός σύνδεσης· η διαδικτυακή μετάφραση είναι προαιρετική."
+  },
+  "cmdToggle": {
+    "message": "Ενεργοποίηση ή απενεργοποίηση της μετάφρασης με αιώρηση"
+  },
+  "headerSub": {
+    "message": "Αιωρήστε τον κέρσορα σε μια αγγλική λέξη για να δείτε τη σημασία"
+  },
+  "masterTitle": {
+    "message": "Γενικός διακόπτης"
+  },
+  "onlineLabel": {
+    "message": "Διαδικτυακή μετάφραση (εφεδρική)"
+  },
+  "onlineHint": {
+    "message": "Αναζητά στο διαδίκτυο όταν η λέξη δεν υπάρχει στο λεξικό εκτός σύνδεσης. Αν απενεργοποιηθεί, δεν αποστέλλεται κανένα αίτημα."
+  },
+  "phoneticLabel": {
+    "message": "Εμφάνιση φωνητικής γραφής"
+  },
+  "phoneticHint": {
+    "message": "Οι καταχωρίσεις εκτός σύνδεσης περιλαμβάνουν φωνητική γραφή· τα διαδικτυακά αποτελέσματα όχι ακόμη."
+  },
+  "ttsLabel": {
+    "message": "Εμφάνιση κουμπιού προφοράς"
+  },
+  "ttsHint": {
+    "message": "Προσθέτει εικονίδιο ηχείου στο πλαίσιο, με τη μηχανή εκφώνησης του προγράμματος περιήγησης."
+  },
+  "selectionLabel": {
+    "message": "Ενεργοποίηση αναζήτησης επιλογής"
+  },
+  "selectionHint": {
+    "message": "Κάντε διπλό κλικ σε μια λέξη ή επιλέξτε κείμενο για αναζήτηση. Η αναζήτηση επιλογής αγνοεί τη λίστα αποκλεισμένων ιστότοπων."
+  },
+  "ballLabel": {
+    "message": "Εμφάνιση αιωρούμενης μπάλας"
+  },
+  "ballHint": {
+    "message": "Εμφανίζει έναν γρήγορο διακόπτη στην κάτω δεξιά γωνία της σελίδας."
+  },
+  "delayLabel": {
+    "message": "Καθυστέρηση αιώρησης"
+  },
+  "delayHint": {
+    "message": "Πόσο πρέπει να μείνει ο κέρσορας ώσπου να εμφανιστεί το πλαίσιο. Πολύ σύντομο προκαλεί τυχαίες αναζητήσεις."
+  },
+  "dictLabel": {
+    "message": "Λεξικό εκτός σύνδεσης"
+  },
+  "dictHint": {
+    "message": "Ενσωματωμένες λέξεις και φράσεις, τοπική αναζήτηση χωρίς καθυστέρηση."
+  },
+  "siteLabel": {
+    "message": "Απενεργοποίηση σε αυτόν τον ιστότοπο"
+  },
+  "siteHintIdle": {
+    "message": "Δεν εμφανίζονται πλέον αυτόματες σημασίες σε αυτόν τον ιστότοπο."
+  },
+  "siteHintDisabled": {
+    "message": "Απενεργοποιημένο σε αυτόν τον ιστότοπο ($HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "Δεν είναι δυνατή η ανάγνωση του τομέα της τρέχουσας καρτέλας."
+  },
+  "siteBtnDisable": {
+    "message": "Απενεργοποίηση"
+  },
+  "siteBtnDisabled": {
+    "message": "Απενεργοποιημένο"
+  },
+  "sitesHeader": {
+    "message": "Απενεργοποιημένοι ιστότοποι ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "Αφαίρεση"
+  },
+  "wordsTitle": {
+    "message": "Τετράδιο λέξεων"
+  },
+  "wordsRefresh": {
+    "message": "Ανανέωση"
+  },
+  "wordsExport": {
+    "message": "Εξαγωγή"
+  },
+  "wordsClear": {
+    "message": "Εκκαθάριση"
+  },
+  "wordsHint": {
+    "message": "Οι λέξεις που αναζητήθηκαν αποθηκεύονται τοπικά. Τίποτα δεν αποστέλλεται."
+  },
+  "wordsEmpty": {
+    "message": "Δεν υπάρχουν λέξεις ακόμη"
+  },
+  "wordsFailed": {
+    "message": "Αποτυχία φόρτωσης"
+  },
+  "wordsDelete": {
+    "message": "Διαγραφή"
+  },
+  "footerHint": {
+    "message": "Συντόμευση <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> για εναλλαγή · λειτουργεί και το μενού δεξιού κλικ · <kbd>Esc</kbd> κλείνει το πλαίσιο"
+  },
+  "statusSaveFailed": {
+    "message": "Αποτυχία αποθήκευσης: "
+  },
+  "statusReadFailed": {
+    "message": "Αποτυχία ανάγνωσης ρυθμίσεων: "
+  },
+  "statusExported": {
+    "message": "Εξήχθησαν $COUNT$ λέξεις",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "Το τετράδιο λέξεων είναι κενό"
+  },
+  "statusExportFailed": {
+    "message": "Αποτυχία εξαγωγής: "
+  },
+  "statusClearEmpty": {
+    "message": "Το τετράδιο λέξεων είναι ήδη κενό"
+  },
+  "confirmClear": {
+    "message": "Να διαγραφούν και οι $COUNT$ αποθηκευμένες λέξεις; Δεν αναιρείται.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "Το τετράδιο λέξεων εκκαθαρίστηκε"
+  },
+  "statusClearFailed": {
+    "message": "Αποτυχία εκκαθάρισης"
+  },
+  "statusDeleteFailed": {
+    "message": "Αποτυχία διαγραφής"
+  },
+  "dictNotLoaded": {
+    "message": "Δεν φορτώθηκε"
+  },
+  "dictCountValue": {
+    "message": "$COUNT$ καταχωρίσεις",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "Βασικές λέξεις: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "Εκτεταμένες λέξεις: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "Φράσεις: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "διατηρείται μία φορά στην υπηρεσία υποβάθρου· η μνήμη δεν αυξάνεται με τις καρτέλες"
+  },
+  "dictCountFallbackTitle": {
+    "message": "Το λεξικό δεν είναι έτοιμο — επαναφορτώστε την επέκταση και δοκιμάστε ξανά"
+  },
+  "csvHeader": {
+    "message": "Λέξη,Φωνητική,Σημασία,Πηγή,Χρόνος"
+  },
+  "csvFileName": {
+    "message": "tetradio-lexeon.csv"
+  },
+  "loading": {
+    "message": "Αναζήτηση…"
+  },
+  "ttsPlay": {
+    "message": "Κλικ για εκφώνηση"
+  },
+  "inflectRoot": {
+    "message": "Ρίζα: "
+  },
+  "noDefinition": {
+    "message": "Χωρίς σημασία"
+  },
+  "badgeLocal": {
+    "message": "Εκτός σύνδεσης"
+  },
+  "badgeExtra": {
+    "message": "Εκτός σύνδεσης · Εκτεταμένο"
+  },
+  "badgeCompound": {
+    "message": "Εκτός σύνδεσης · Σύνθετο"
+  },
+  "badgePhrase": {
+    "message": "Εκτός σύνδεσης · Φράση"
+  },
+  "badgeOnline": {
+    "message": "Διαδικτυακό"
+  },
+  "tagSelection": {
+    "message": "Επιλογή"
+  },
+  "noTranslation": {
+    "message": "Χωρίς μετάφραση"
+  },
+  "offlineOnly": {
+    "message": "Δεν υπάρχει στο λεξικό εκτός σύνδεσης (η διαδικτυακή μετάφραση είναι ανενεργή)"
+  },
+  "retrySlow": {
+    "message": "Αργό δίκτυο, νέα προσπάθεια…"
+  },
+  "errContext": {
+    "message": "Αποτυχία μετάφρασης: η επέκταση ενημερώθηκε, ανανεώστε τη σελίδα"
+  },
+  "errOnline": {
+    "message": "Αποτυχία διαδικτυακής μετάφρασης"
+  },
+  "errReload": {
+    "message": "Η επέκταση ενημερώθηκε. Ανανεώστε τη σελίδα (F5)."
+  },
+  "selNeedsOnline": {
+    "message": "Η μετάφραση επιλογής απαιτεί διαδικτυακή μετάφραση"
+  },
+  "selTranslated": {
+    "message": "Επιλογή"
+  },
+  "fullTranslated": {
+    "message": "Πλήρες πλαίσιο"
+  },
+  "ballTitle": {
+    "message": "XuanYi: κλικ για εναλλαγή, σύρσιμο για μετακίνηση (Alt+Shift+T)"
+  },
+  "ballOn": {
+    "message": "T"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "Απόρρητο"
+  },
+  "termsLink": {
+    "message": "Όροι"
+  },
+  "aboutLicenses": {
+    "message": "Δεδομένα λεξικού: ECDICT (άδεια MIT)"
+  },
+  "uiLangLabel": {
+    "message": "Γλώσσα διεπαφής"
+  },
+  "uiLangHint": {
+    "message": "Γλώσσα αυτού του πίνακα και του πλαισίου. Το «Αυτόματο» ακολουθεί το πρόγραμμα περιήγησης."
+  },
+  "targetLangLabel": {
+    "message": "Γλώσσα σημασιών"
+  },
+  "targetLangHint": {
+    "message": "Σε ποια γλώσσα εμφανίζονται οι σημασίες. Για γλώσσες εκτός των κινεζικών χρησιμοποιείται διαδικτυακή μετάφραση."
+  },
+  "langAuto": {
+    "message": "Αυτόματο (ακολουθεί το πρόγραμμα περιήγησης)"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "Αυτή η γλώσσα σημασιών απαιτεί διαδικτυακή μετάφραση"
+  }
+}

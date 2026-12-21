@@ -6,22 +6,66 @@
   "use strict";
 
   // ---- 国际化 ----
-  // 文案主体在 _locales/{en,zh_CN}/messages.json；这里的第二个参数是兜底值，
+  // 文案主体在 _locales/<lang>/messages.json；这里的第二个参数是兜底值，
   // 保证在极端情况下（如语言包缺失）仍能显示中文而不是空白。
+  //
+  // chrome.i18n 只能跟随浏览器界面语言、不能运行时切换，而出海要求用户可手动
+  // 选择界面语言，所以这里额外维护一份运行时语言包：popup 作为扩展页面可直接
+  // fetch 打包内的 _locales/<lang>/messages.json，加载后优先于 chrome.i18n。
+  const UI_LANGS = ["en", "zh_CN", "zh_TW", "fr", "es", "ru", "ja", "ko", "pt", "el"];
+  // 释义目标语言（与 background.js 白名单一致）
+  const TARGET_LANGS = ["zh-CN", "zh-TW", "en", "fr", "es", "ru", "ja", "ko", "pt", "el"];
+  let uiPack = null;
+
+  /** 浏览器界面语言 → 语言包目录名（zh-TW/zh-HK → zh_TW，其余按主语言匹配） */
+  function resolveUiLang(raw) {
+    const s = String(raw || "").trim().replace(/_/g, "-").toLowerCase();
+    if (!s) return "en";
+    if (s.indexOf("zh") === 0) return /(tw|hk|mo|hant)/.test(s) ? "zh_TW" : "zh_CN";
+    const base = s.split("-")[0];
+    return UI_LANGS.indexOf(base) >= 0 ? base : "en";
+  }
+
+  /** 占位符替换：兼容 $1..$9 与 $NAME$（本项目的占位符都指向 $1） */
+  function fillPlaceholders(text, subs) {
+    let out = String(text == null ? "" : text);
+    if (!subs || !subs.length) return out;
+    out = out.replace(/\$(\d)/g, (m, i) => {
+      const v = subs[Number(i) - 1];
+      return v == null ? "" : String(v);
+    });
+    return out.replace(/\$[A-Z_]+\$/g, () => String(subs[0] == null ? "" : subs[0]));
+  }
+
+  /** 加载语言包；失败时 resolve(false)，后续一律回落到 chrome.i18n */
+  function loadUiPack(lang) {
+    return fetch(chrome.runtime.getURL("_locales/" + lang + "/messages.json"))
+      .then(r => (r && r.ok ? r.json() : null))
+      .then(pack => { uiPack = pack || null; return !!pack; })
+      .catch(() => { uiPack = null; return false; });
+  }
+
   function t(key, fallback, subs) {
+    if (uiPack && uiPack[key] && typeof uiPack[key].message === "string") {
+      return fillPlaceholders(uiPack[key].message, subs);
+    }
     try {
       const msg = chrome.i18n && chrome.i18n.getMessage(key, subs);
-      return msg || fallback;
+      return msg || fillPlaceholders(fallback, subs);
     } catch (_) {
-      return fallback;
+      return fillPlaceholders(fallback, subs);
     }
   }
 
-  // 让 popup 的 lang 跟随浏览器界面语言（影响字体与连字表现）
-  try {
-    document.documentElement.lang =
-      (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || "zh-CN";
-  } catch (_) {}
+  // 语言名称用各自语言书写，切换语言后仍能认出自己的选项
+  const LANG_LABEL_KEYS = {
+    "zh-CN": "langZhCn", "zh-TW": "langZhTw", en: "langEn", fr: "langFr",
+    es: "langEs", ru: "langRu", ja: "langJa", ko: "langKo", pt: "langPt", el: "langEl"
+  };
+  const LANG_FALLBACK = {
+    "zh-CN": "简体中文", "zh-TW": "繁體中文", en: "English", fr: "Français",
+    es: "Español", ru: "Русский", ja: "日本語", ko: "한국어", pt: "Português", el: "Ελληνικά"
+  };
 
   const DEFAULTS = {
     enabled: true,
@@ -31,11 +75,15 @@
     enableSelection: true,
     showBall: true,
     hoverDelay: 320,
-    disabledSites: []
+    disabledSites: [],
+    targetLang: "zh-CN",   // 释义目标语言
+    uiLang: "auto"         // 界面语言：auto 跟随浏览器
   };
 
   const els = {
     master: document.getElementById("master"),
+    uiLang: document.getElementById("uiLang"),
+    targetLang: document.getElementById("targetLang"),
     online: document.getElementById("online"),
     phonetic: document.getElementById("phonetic"),
     tts: document.getElementById("tts"),
@@ -83,6 +131,58 @@
     });
   }
 
+  function normalizeTargetLang(raw) {
+    const canon = String(raw || "").trim().replace(/_/g, "-").toLowerCase();
+    for (const lang of TARGET_LANGS) {
+      if (lang.toLowerCase() === canon) return lang;
+    }
+    return "zh-CN";
+  }
+
+  /** 构建两个语言下拉框；切换界面语言后要重建（选项文案本身也要跟着变） */
+  function buildLangSelects() {
+    let html = '<option value="auto">' + t("langAuto", "自动（跟随浏览器）") + '</option>';
+    UI_LANGS.forEach(code => {
+      const code2 = code.indexOf("zh_") === 0 ? code.replace("_", "-") : code;
+      html += '<option value="' + code + '">' +
+        t(LANG_LABEL_KEYS[code2], LANG_FALLBACK[code2]) + '</option>';
+    });
+    els.uiLang.innerHTML = html;
+
+    let targetHtml = "";
+    TARGET_LANGS.forEach(code => {
+      targetHtml += '<option value="' + code + '">' +
+        t(LANG_LABEL_KEYS[code], LANG_FALLBACK[code]) + '</option>';
+    });
+    els.targetLang.innerHTML = targetHtml;
+  }
+
+  /** 界面文案（静态标记 + 页脚 + 合规入口）统一在此注入，切换语言后重跑 */
+  function applyStaticTexts() {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(el.getAttribute("data-i18n"), el.textContent);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => {
+      el.title = t(el.getAttribute("data-i18n-title"), "");
+    });
+
+    // 页脚由 JS 注入（含 <kbd> 标记，不能用纯 textContent）
+    els.footer.innerHTML = t("footerHint",
+      "快捷键 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> 开关取词 · 右键菜单也可切换 · 按 <kbd>Esc</kbd> 关闭当前气泡");
+
+    // 合规入口：隐私政策 / 使用条款 / 词典许可。商店审核会检查隐私政策是否可达。
+    els.footerLinks.innerHTML =
+      '<a href="https://translate.hnyingyou.cn/privacy.html" target="_blank" rel="noopener">' +
+        t("privacyLink", "隐私政策") + '</a> · ' +
+      '<a href="https://translate.hnyingyou.cn/terms.html" target="_blank" rel="noopener">' +
+        t("termsLink", "使用条款") + '</a>' +
+      '<span class="ft-license">' +
+        t("aboutLicenses", "词典数据来源：ECDICT（MIT 许可）") + '</span>';
+
+    // 语言下拉选项也跟着重建
+    buildLangSelects();
+  }
+
   function render() {
     els.master.classList.toggle("on", cfg.enabled);
     els.online.classList.toggle("on", cfg.onlineFallback);
@@ -92,6 +192,8 @@
     els.ball.classList.toggle("on", cfg.showBall);
     els.delay.value = cfg.hoverDelay;
     els.delayVal.textContent = cfg.hoverDelay + "ms";
+    els.uiLang.value = cfg.uiLang && UI_LANGS.indexOf(cfg.uiLang) >= 0 ? cfg.uiLang : "auto";
+    els.targetLang.value = normalizeTargetLang(cfg.targetLang);
     // 总开关关闭时，弱化次级选项
     els.online.style.opacity = cfg.enabled ? "1" : ".45";
     els.phonetic.style.opacity = cfg.enabled ? "1" : ".45";
@@ -178,6 +280,29 @@
 
   // ---- 事件 ----
   els.master.addEventListener("click", () => save({ enabled: !cfg.enabled }));
+
+  // 界面语言：先落盘（内容脚本通过 storage.onChanged 同步切换气泡文案），
+  // 再重新加载语言包并把 popup 自身文案刷新一遍。
+  els.uiLang.addEventListener("change", () => {
+    const val = els.uiLang.value;
+    save({ uiLang: val });
+    let ui = "";
+    try {
+      ui = (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || "";
+    } catch (_) {}
+    const lang = val === "auto" ? resolveUiLang(ui) : val;
+    loadUiPack(lang).then(() => {
+      try {
+        document.documentElement.lang = lang.replace("_", "-");
+      } catch (_) {}
+      applyStaticTexts();
+      render();
+    });
+  });
+  els.targetLang.addEventListener("change", () => {
+    save({ targetLang: normalizeTargetLang(els.targetLang.value) });
+  });
+
   els.online.addEventListener("click", () => save({ onlineFallback: !cfg.onlineFallback }));
   els.phonetic.addEventListener("click", () => save({ showPhonetic: !cfg.showPhonetic }));
   els.tts.addEventListener("click", () => save({ showTts: !cfg.showTts }));
@@ -200,17 +325,19 @@
   });
 
   // ---- 初始化 ----
-  chrome.storage.sync.get(DEFAULTS, stored => {
-    if (chrome.runtime.lastError) {
-      showStatus(t("statusReadFailed", "读取配置失败：") + chrome.runtime.lastError.message, "warn");
-      render();
-    } else {
-      cfg = Object.assign({}, DEFAULTS, stored);
-      render();
-    }
-    // 获取当前标签页域名（异步，完成后重新渲染按钮状态）
-    queryCurrentHost();
-  });
+  function initSettings() {
+    chrome.storage.sync.get(DEFAULTS, stored => {
+      if (chrome.runtime.lastError) {
+        showStatus(t("statusReadFailed", "读取配置失败：") + chrome.runtime.lastError.message, "warn");
+        render();
+      } else {
+        cfg = Object.assign({}, DEFAULTS, stored);
+        render();
+      }
+      // 获取当前标签页域名（异步，完成后重新渲染按钮状态）
+      queryCurrentHost();
+    });
+  }
 
   /** 读取当前标签页域名，存入 currentHost 后触发 render */
   function queryCurrentHost() {
@@ -405,29 +532,29 @@
     if (del) delWord(del.getAttribute("data-word"));
   });
 
-  // 静态文案统一由 data-i18n 注入。
-  // 注意：Chrome 不会替换 HTML 里的 __MSG_xxx__ 占位符（真机实测会原样显示），
-  // 所以 popup.html 只用 data-i18n / data-i18n-title 标记 key，文案在运行时取。
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    el.textContent = t(el.getAttribute("data-i18n"), el.textContent);
-  });
-  document.querySelectorAll("[data-i18n-title]").forEach(el => {
-    el.title = t(el.getAttribute("data-i18n-title"), "");
-  });
+  // ---- 启动 ----
+  // 顺序很重要：t() 依赖运行时语言包 uiPack，必须先确定界面语言并加载完成，
+  // 再注入静态文案，否则首屏会先闪一下浏览器语言、之后才变成用户选定语言。
+  function boot() {
+    chrome.storage.sync.get({ uiLang: "auto" }, stored => {
+      if (chrome.runtime.lastError) void chrome.runtime.lastError;
+      const val = (stored && stored.uiLang) || "auto";
+      let ui = "";
+      try {
+        ui = (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || "";
+      } catch (_) {}
+      const lang = val === "auto" ? resolveUiLang(ui) : val;
+      try {
+        document.documentElement.lang = lang.replace("_", "-");
+      } catch (_) {}
+      loadUiPack(lang).then(() => {
+        applyStaticTexts();
+        initSettings();
+        renderWords();
+        renderDictCount();
+      });
+    });
+  }
 
-  // 页脚由 JS 注入（含 <kbd> 标记，不能用纯 textContent）
-  els.footer.innerHTML = t("footerHint",
-    "快捷键 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> 开关取词 · 右键菜单也可切换 · 按 <kbd>Esc</kbd> 关闭当前气泡");
-
-  // 合规入口：隐私政策 / 使用条款 / 词典许可。商店审核会检查隐私政策是否可达。
-  els.footerLinks.innerHTML =
-    '<a href="https://translate.hnyingyou.cn/privacy.html" target="_blank" rel="noopener">' +
-      t("privacyLink", "隐私政策") + '</a> · ' +
-    '<a href="https://translate.hnyingyou.cn/terms.html" target="_blank" rel="noopener">' +
-      t("termsLink", "使用条款") + '</a>' +
-    '<span class="ft-license">' +
-      t("aboutLicenses", "词典数据来源：ECDICT（MIT 许可）") + '</span>';
-
-  renderWords();
-  renderDictCount();
+  boot();
 })();

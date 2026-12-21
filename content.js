@@ -86,19 +86,88 @@
     frameHidden: false,      // 若在不可见 iframe 中则禁用
     isSubFrame: false,       // 是否为子框架（iframe）——子框架不画悬浮球
     disabledSites: [],       // 站点黑名单（域名数组）
-    siteDisabled: false      // 当前站点是否在黑名单中（运行时判断）
+    siteDisabled: false,     // 当前站点是否在黑名单中（运行时判断）
+    targetLang: "zh-CN",     // 释义目标语言（离线词库仅中文，其他语言走在线）
+    uiLang: "auto"           // 界面语言："auto" 跟随浏览器，否则为语言包目录名
   };
 
   // ---------- 页面内文案国际化 ----------
   // 内容脚本可以调用 chrome.i18n.getMessage（只读、无需额外权限）。
   // 第二个参数是中文兜底，保证语言包缺失时界面不至于空白。
+  //
+  // 但 chrome.i18n 只能跟随浏览器界面语言、无法运行时切换，而出海需要用户
+  // 手动选择界面语言，因此这里额外维护一份「运行时语言包」：
+  //   _locales/<lang>/messages.json 通过 web_accessible_resources 暴露给内容脚本，
+  //   fetch 后放进 uiPack，tt() 优先读它；未加载完成或加载失败时回落到 chrome.i18n。
+  const UI_LANGS = ["en", "zh_CN", "zh_TW", "fr", "es", "ru", "ja", "ko", "pt", "el"];
+  let uiPack = null;
+
+  /** 浏览器界面语言 → 语言包目录名（zh-TW/zh-HK → zh_TW，其余按主语言匹配） */
+  function resolveUiLang(raw) {
+    const s = String(raw || "").trim().replace(/_/g, "-").toLowerCase();
+    if (!s) return "en";
+    if (s.indexOf("zh") === 0) return /(tw|hk|mo|hant)/.test(s) ? "zh_TW" : "zh_CN";
+    const base = s.split("-")[0];
+    return UI_LANGS.indexOf(base) >= 0 ? base : "en";
+  }
+
+  /** 占位符替换：兼容 $1..$9 与 $NAME$（本项目的占位符都指向 $1） */
+  function fillPlaceholders(text, subs) {
+    let out = String(text == null ? "" : text);
+    if (!subs || !subs.length) return out;
+    out = out.replace(/\$(\d)/g, (m, i) => {
+      const v = subs[Number(i) - 1];
+      return v == null ? "" : String(v);
+    });
+    return out.replace(/\$[A-Z_]+\$/g, () => String(subs[0] == null ? "" : subs[0]));
+  }
+
+  /** 异步加载指定语言包；失败静默（tt 会回落到 chrome.i18n / 中文兜底） */
+  function loadUiPack(lang) {
+    try {
+      fetch(chrome.runtime.getURL("_locales/" + lang + "/messages.json"))
+        .then(r => (r && r.ok ? r.json() : null))
+        .then(pack => { if (pack) uiPack = pack; })
+        .catch(() => {});
+    } catch (_) {}
+  }
+
+  /** 应用界面语言设置："auto" 跟随浏览器，其余为用户选定的语言包目录名 */
+  function applyUiLang(raw) {
+    state.uiLang = raw && raw !== "auto" ? String(raw) : "auto";
+    let lang = state.uiLang;
+    if (lang === "auto") {
+      let ui = "";
+      try {
+        ui = (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || "";
+      } catch (_) {}
+      lang = resolveUiLang(ui);
+    }
+    loadUiPack(lang);
+  }
+
   function tt(key, fallback, subs) {
+    if (uiPack && uiPack[key] && typeof uiPack[key].message === "string") {
+      return fillPlaceholders(uiPack[key].message, subs);
+    }
     try {
       const m = chrome.i18n && chrome.i18n.getMessage(key, subs);
-      return m || fallback;
+      return m || fillPlaceholders(fallback, subs);
     } catch (_) {
-      return fallback;
+      return fillPlaceholders(fallback, subs);
     }
+  }
+
+  // ---------- 目标语言（释义输出语言）----------
+  // 与 background.js 的白名单保持一致。离线词库只有简体中文释义，
+  // 其他目标语言一律走在线通道，避免中文和外语释义混着出现。
+  const TARGET_LANGS = ["zh-CN", "zh-TW", "en", "fr", "es", "ru", "ja", "ko", "pt", "el"];
+  function normalizeTargetLang(raw) {
+    const canon = String(raw || "").trim().replace(/_/g, "-").toLowerCase();
+    for (const lang of TARGET_LANGS) {
+      if (lang.toLowerCase() === canon) return lang;
+    }
+    return "zh-CN";
   }
 
   // ---------- 缓存（LRU）----------
@@ -706,8 +775,9 @@
     const seq = ++state.reqSeq;
     // 缓存键与 attemptTranslate 的去重键保持一致（单词 + 最长候选）。
     // 同一单词在不同上下文里可能命中不同词组，加上上下文才能正确区分。
+    // 目标语言也进键：同一单词切到日语后不能读到中文缓存。
     const phrases = rawPhrases || [];
-    const key = rawWord.toLowerCase() + "\u0000" +
+    const key = state.targetLang + "\u0000" + rawWord.toLowerCase() + "\u0000" +
       (phrases.length ? phrases[phrases.length - 1] : "");
 
     // 命中缓存
@@ -722,7 +792,10 @@
     //    官方精选词条命中率约 93%，所以"先加载态、后结果"不会闪 ——
     //    正常情况下后台 1–3 ms 就返回，加载态根本来不及出现。
     //    命中顺序由后台决定：单词优先（更快），未命中再按候选由短到长试词组。
-    const local = await requestLocal(rawWord, phrases);
+    //    目标语言不是简体中文时跳过：词库只有中文释义。
+    const local = state.targetLang === "zh-CN"
+      ? await requestLocal(rawWord, phrases)
+      : null;
     if (seq !== state.reqSeq) return; // 已被更晚的请求取代（鼠标已移到别的词）
 
     if (local) {
@@ -738,7 +811,10 @@
     if (!state.onlineFallback) {
       renderResult({
         word: rawWord, display: rawWord, groups: [],
-        plain: tt("offlineOnly", "本地词库未收录（在线兜底已关闭）"), source: "local"
+        plain: state.targetLang === "zh-CN"
+          ? tt("offlineOnly", "本地词库未收录（在线兜底已关闭）")
+          : tt("targetNeedsOnline", "该目标语言需开启在线翻译"),
+        source: "local"
       });
       showBubble();
       return;
@@ -773,7 +849,7 @@
     // "Extension context invalidated"。必须捕获，否则用户看到的是"完全没反应"。
     try {
       chrome.runtime.sendMessage(
-        { type: "HT_TRANSLATE", word: rawWord, extended: isRetry === true },
+        { type: "HT_TRANSLATE", word: rawWord, extended: isRetry === true, target: state.targetLang },
         resp => {
           clearTimeout(loadingTimer);
           if (seq !== state.reqSeq) return;
@@ -1096,7 +1172,7 @@
         return;
       }
 
-      const key = ck + "\u0000" + textToTranslate.length;
+      const key = state.targetLang + "\u0000" + ck + "\u0000" + textToTranslate.length;
       const cached = cacheGet(key);
       if (cached) { renderResult(cached); showBubble(); return; }
 
@@ -1121,6 +1197,7 @@
         context: contextInfo ? contextInfo.fullText : null, // 段落上下文（如果有）
         selStartInFull: contextInfo ? contextInfo.selStartInFull : -1,
         selEndInFull: contextInfo ? contextInfo.selEndInFull : -1,
+        target: state.targetLang,
         extended: false
       };
 
@@ -1499,7 +1576,7 @@
 
   function loadSettings() {
     chrome.storage.sync.get(
-      { enabled: true, onlineFallback: true, showPhonetic: true, showTts: true, enableSelection: true, hoverDelay: 320, showBall: true, disabledSites: [] },
+      { enabled: true, onlineFallback: true, showPhonetic: true, showTts: true, enableSelection: true, hoverDelay: 320, showBall: true, disabledSites: [], targetLang: "zh-CN", uiLang: "auto" },
       cfg => {
         if (chrome.runtime.lastError) return;
         state.enabled = cfg.enabled !== false;
@@ -1511,6 +1588,8 @@
         state.showBall = cfg.showBall !== false;
         state.disabledSites = Array.isArray(cfg.disabledSites) ? cfg.disabledSites : [];
         state.siteDisabled = isSiteDisabled();
+        state.targetLang = normalizeTargetLang(cfg.targetLang);
+        applyUiLang(cfg.uiLang);
         updateBall();
         if (cfg.showBall && !state.siteDisabled && !state.frameHidden && !state.isSubFrame) ensureBall();
       }
@@ -1526,6 +1605,9 @@
       if (changes.showTts) state.showTts = changes.showTts.newValue !== false;
       if (changes.enableSelection) state.enableSelection = changes.enableSelection.newValue !== false;
       if (changes.hoverDelay) state.hoverDelay = Math.min(900, Math.max(80, Number(changes.hoverDelay.newValue) || 320));
+      // 目标语言/界面语言：立即生效，无需刷新页面
+      if (changes.targetLang) state.targetLang = normalizeTargetLang(changes.targetLang.newValue);
+      if (changes.uiLang) applyUiLang(changes.uiLang.newValue);
       if (changes.showBall) {
         state.showBall = changes.showBall.newValue !== false;
         if (changes.showBall.newValue) ensureBall();

@@ -117,7 +117,10 @@ t("content.js wordAtPoint 返回 phrases 数组",
 t("content.js 去重键为「单词 + 最长候选」",
   /const\s+ck\s*=\s*w\s*\+\s*"\\u0000"/.test(contentSrc));
 t("content.js 缓存键与去重键一致",
-  /const\s+key\s*=\s*rawWord\.toLowerCase\(\)\s*\+\s*"\\u0000"/.test(contentSrc));
+  /const\s+key\s*=\s*state\.targetLang\s*\+\s*"\\u0000"\s*\+\s*rawWord\.toLowerCase\(\)\s*\+\s*"\\u0000"/.test(contentSrc));
+t("content.js 缓存键含目标语言（切换语言后不读旧缓存）",
+  /const\s+key\s*=\s*state\.targetLang\s*\+/.test(contentSrc) &&
+  /const\s+key\s*=\s*state\.targetLang\s*\+\s*"\\u0000"\s*\+\s*ck/.test(contentSrc));
 t("content.js 气泡角标区分词组来源",
   /tier\s*===\s*"phrase"\s*\?\s*tt\("badgePhrase"/.test(contentSrc));
 t("background.js 分层优先：core 单词直接胜出",

@@ -1,0 +1,330 @@
+{
+  "extName": {
+    "message": "懸譯 XuanYi — 滑鼠懸停翻譯"
+  },
+  "extDesc": {
+    "message": "將滑鼠停在任意英文單字或片語上，立即顯示中文釋義；選取文字即整句翻譯。內建 13.4 萬條離線詞庫，線上補充可選。"
+  },
+  "cmdToggle": {
+    "message": "開啟或關閉懸停翻譯"
+  },
+  "headerSub": {
+    "message": "滑鼠懸停英文單字，立即顯示釋義"
+  },
+  "masterTitle": {
+    "message": "總開關"
+  },
+  "onlineLabel": {
+    "message": "線上補充翻譯"
+  },
+  "onlineHint": {
+    "message": "詞庫未收錄時連線查詢。關閉後完全離線，不發出任何請求。"
+  },
+  "phoneticLabel": {
+    "message": "顯示音標"
+  },
+  "phoneticHint": {
+    "message": "離線詞條自帶音標；線上結果暫不提供。"
+  },
+  "ttsLabel": {
+    "message": "顯示發音按鈕"
+  },
+  "ttsHint": {
+    "message": "在氣泡中加入喇叭圖標，使用瀏覽器內建語音引擎朗讀。"
+  },
+  "selectionLabel": {
+    "message": "啟用選字查詢"
+  },
+  "selectionHint": {
+    "message": "雙擊單字或選取文字即可查詢。選字查詢不受網站黑名單限制。"
+  },
+  "ballLabel": {
+    "message": "顯示懸浮球"
+  },
+  "ballHint": {
+    "message": "在頁面右下角顯示快速開關。"
+  },
+  "delayLabel": {
+    "message": "懸停延遲"
+  },
+  "delayHint": {
+    "message": "滑鼠停留多久才顯示氣泡。太短容易誤觸。"
+  },
+  "dictLabel": {
+    "message": "離線詞庫"
+  },
+  "dictHint": {
+    "message": "內建單字與片語，本地比對，零延遲。"
+  },
+  "siteLabel": {
+    "message": "在此網站停用"
+  },
+  "siteHintIdle": {
+    "message": "此網站不再自動顯示釋義。"
+  },
+  "siteHintDisabled": {
+    "message": "已在此網站停用（$HOST$）",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "無法讀取目前分頁的網域。"
+  },
+  "siteBtnDisable": {
+    "message": "停用"
+  },
+  "siteBtnDisabled": {
+    "message": "已停用"
+  },
+  "sitesHeader": {
+    "message": "已停用網站（$COUNT$）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "移除"
+  },
+  "wordsTitle": {
+    "message": "生詞本"
+  },
+  "wordsRefresh": {
+    "message": "重新整理"
+  },
+  "wordsExport": {
+    "message": "匯出"
+  },
+  "wordsClear": {
+    "message": "清空"
+  },
+  "wordsHint": {
+    "message": "查詢過的單字僅儲存在本機，不會上傳。"
+  },
+  "wordsEmpty": {
+    "message": "尚無單字"
+  },
+  "wordsFailed": {
+    "message": "讀取失敗"
+  },
+  "wordsDelete": {
+    "message": "刪除"
+  },
+  "footerHint": {
+    "message": "快速鍵 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> 開關取詞 · 右鍵選單也可切換 · 按 <kbd>Esc</kbd> 關閉目前氣泡"
+  },
+  "statusSaveFailed": {
+    "message": "儲存失敗："
+  },
+  "statusReadFailed": {
+    "message": "讀取設定失敗："
+  },
+  "statusExported": {
+    "message": "已匯出 $COUNT$ 個單字",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "生詞本為空，無內容可匯出"
+  },
+  "statusExportFailed": {
+    "message": "匯出失敗："
+  },
+  "statusClearEmpty": {
+    "message": "生詞本已為空"
+  },
+  "confirmClear": {
+    "message": "確定清空全部 $COUNT$ 個單字？此操作無法復原。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "已清空生詞本"
+  },
+  "statusClearFailed": {
+    "message": "清空失敗"
+  },
+  "statusDeleteFailed": {
+    "message": "刪除失敗"
+  },
+  "dictNotLoaded": {
+    "message": "未載入"
+  },
+  "dictCountValue": {
+    "message": "$COUNT$ 條",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "精選單字 $COUNT$ 條",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "擴充單字 $COUNT$ 條",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "片語 $COUNT$ 條",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "由背景統一持有，記憶體不隨分頁數增長"
+  },
+  "dictCountFallbackTitle": {
+    "message": "背景詞庫尚未就緒，請重新載入擴充功能後重試"
+  },
+  "csvHeader": {
+    "message": "單字,音標,釋義,來源,時間"
+  },
+  "csvFileName": {
+    "message": "生詞本.csv"
+  },
+  "loading": {
+    "message": "查詢中…"
+  },
+  "ttsPlay": {
+    "message": "點擊朗讀"
+  },
+  "inflectRoot": {
+    "message": "原形："
+  },
+  "noDefinition": {
+    "message": "暫無釋義"
+  },
+  "badgeLocal": {
+    "message": "離線"
+  },
+  "badgeExtra": {
+    "message": "離線 · 擴充"
+  },
+  "badgeCompound": {
+    "message": "離線 · 合成詞"
+  },
+  "badgePhrase": {
+    "message": "離線 · 片語"
+  },
+  "badgeOnline": {
+    "message": "線上"
+  },
+  "tagSelection": {
+    "message": "選取"
+  },
+  "noTranslation": {
+    "message": "暫無譯文"
+  },
+  "offlineOnly": {
+    "message": "離線詞庫未收錄（線上補充已關閉）"
+  },
+  "retrySlow": {
+    "message": "網路較慢，重試中…"
+  },
+  "errContext": {
+    "message": "翻譯失敗：擴充功能已更新，請重新整理頁面"
+  },
+  "errOnline": {
+    "message": "線上翻譯失敗"
+  },
+  "errReload": {
+    "message": "擴充功能已更新，請重新整理頁面（F5）後使用"
+  },
+  "selNeedsOnline": {
+    "message": "選取翻譯需要開啟線上補充"
+  },
+  "selTranslated": {
+    "message": "選取片段"
+  },
+  "fullTranslated": {
+    "message": "完整上下文"
+  },
+  "ballTitle": {
+    "message": "懸譯：點擊切換，拖動移動位置（Alt+Shift+T）"
+  },
+  "ballOn": {
+    "message": "譯"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "隱私權政策"
+  },
+  "termsLink": {
+    "message": "使用條款"
+  },
+  "aboutLicenses": {
+    "message": "詞庫資料來源：ECDICT（MIT 授權）"
+  },
+  "uiLangLabel": {
+    "message": "介面語言"
+  },
+  "uiLangHint": {
+    "message": "本面板與氣泡文案的語言，「自動」跟隨瀏覽器。"
+  },
+  "targetLangLabel": {
+    "message": "釋義語言"
+  },
+  "targetLangHint": {
+    "message": "釋義輸出的語言；非中文需開啟線上翻譯。"
+  },
+  "langAuto": {
+    "message": "自動（跟隨瀏覽器）"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "此釋義語言需要開啟線上翻譯"
+  }
+}

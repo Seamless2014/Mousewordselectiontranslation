@@ -50,7 +50,26 @@ const RETRY_TOTAL_TIMEOUT = 3000;   // 重试整体超时
 const CACHE_MAX = 800;             // 后台缓存上限（条）
 const CHANNEL_COOLDOWN_MS = 120000; // 通道连续失败后的冷却时长（毫秒）
 
-const cache = new Map();        // word -> { ok, display, phonetic, plain, groups }
+// ---------- 目标语言（出海多语言）----------
+// 释义可输出到 10 种语言：简体/繁体中文、英、法、西、俄、日、韩、葡、希腊。
+// 白名单同时约束 popup 的传值与在线通道参数：任何非白名单值一律回落 zh-CN，
+// 避免把任意字符串拼进 URL，也避免缓存被非法 key 撑大。
+const TARGET_LANGS = ["zh-CN", "zh-TW", "en", "fr", "es", "ru", "ja", "ko", "pt", "el"];
+const DEFAULT_TARGET = "zh-CN";
+
+/**
+ * 归一化目标语言：容忍大小写与下划线写法（zh_tw / ZH-TW → zh-TW），
+ * 非白名单值一律回落简体中文。
+ */
+function normalizeTarget(raw) {
+  const canon = String(raw || "").trim().replace(/_/g, "-").toLowerCase();
+  for (const lang of TARGET_LANGS) {
+    if (lang.toLowerCase() === canon) return lang;
+  }
+  return DEFAULT_TARGET;
+}
+
+const cache = new Map();        // word\0target -> { ok, display, phonetic, plain, groups }
 
 // 通道健康记忆：连续失败 ≥2 次的通道冷却一段时间，避免每次请求都陪它耗到超时。
 // 典型场景：国内网络下 Google 端点不可达，若不冷却，每次重试都要白等一轮。
@@ -173,11 +192,11 @@ function withTimeout(run, ms, label) {
 // ---------- 在线翻译 ----------
 // 主通道：Google 翻译免费端点（无需 Key），词典释义最全
 // 备用通道：MyMemory（免费额度，无需 Key）
-async function fetchGoogle(word, signal) {
+async function fetchGoogle(word, signal, target) {
   // 精简参数：dt=t 整句译文、dt=bd 词典释义；去掉 dt=rm 可减小响应体、加快解析
   const url =
     "https://translate.googleapis.com/translate_a/single" +
-    "?client=gtx&sl=en&tl=zh-CN&dt=t&dt=bd&q=" +
+    "?client=gtx&sl=en&tl=" + encodeURIComponent(target) + "&dt=t&dt=bd&q=" +
     encodeURIComponent(word);
 
   const res = await fetch(url, { signal });
@@ -211,9 +230,10 @@ async function fetchGoogle(word, signal) {
   };
 }
 
-async function fetchMyMemory(word, signal) {
+async function fetchMyMemory(word, signal, target) {
   const url =
-    "https://api.mymemory.translated.net/get?langpair=en|zh-CN&q=" +
+    "https://api.mymemory.translated.net/get?langpair=en|" +
+    encodeURIComponent(target) + "&q=" +
     encodeURIComponent(word);
 
   const res = await fetch(url, { signal });
@@ -254,13 +274,14 @@ function normalizePos(raw) {
  *
  * @param {string} word 要翻译的词
  * @param {object} budget { channel, total } 超时预算；缺省用常规值
+ * @param {string} target 目标语言（已归一化的白名单值）
  */
-function raceChannels(word, budget) {
+function raceChannels(word, budget, target) {
   const channelTimeout = (budget && budget.channel) || CHANNEL_TIMEOUT;
   const totalTimeout = (budget && budget.total) || TOTAL_TIMEOUT;
   const channels = [
-    { name: "Google", run: sig => fetchGoogle(word, sig) },
-    { name: "MyMemory", run: sig => fetchMyMemory(word, sig) }
+    { name: "Google", run: sig => fetchGoogle(word, sig, target) },
+    { name: "MyMemory", run: sig => fetchMyMemory(word, sig, target) }
   ];
 
   // 健康通道优先；全部处于冷却时则照常尝试（有结果总比没有强）
@@ -314,17 +335,22 @@ function raceChannels(word, budget) {
  * 在线翻译。opts.extended 为 true 时使用放宽的超时预算——
  * 这是内容脚本失败重试时传的标记：第一次用短超时快速失败，
  * 重试用长超时兜住网络抖动，避免动辄报「暂时不可用」。
+ *
+ * opts.target 是目标语言：缓存键必须带上它，否则英文词先按中文译、
+ * 再切到日语时会读到中文缓存。
  */
 async function translate(word, opts) {
-  const hit = cacheGet(word);
+  const target = normalizeTarget(opts && opts.target);
+  const key = word + "\u0000" + target;
+  const hit = cacheGet(key);
   if (hit) return hit;
 
   const budget = (opts && opts.extended)
     ? { channel: RETRY_CHANNEL_TIMEOUT, total: RETRY_TOTAL_TIMEOUT }
     : null;
-  const res = await raceChannels(word, budget);
+  const res = await raceChannels(word, budget, target);
   // 仅缓存成功结果，避免把临时失败固化
-  if (res && res.ok) cacheSet(word, res);
+  if (res && res.ok) cacheSet(key, res);
   return res;
 }
 
@@ -473,15 +499,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const w = String(msg.word || "").trim();
     const selection = msg.selection ? String(msg.selection).trim() : w;
     const isWithContext = !!(msg.context && msg.context !== w) || (selection !== w && selection.length > 0);
+    // 目标语言统一在这里归一化，下面所有在线请求都用同一个值
+    const target = normalizeTarget(msg.target);
 
     // 带上下文翻译：同时翻译"完整句/段落"和"用户选中片段"
     // 两者并行请求，各自竞速通道，取最快结果
     if (isWithContext) {
       Promise.all([
         // 完整文本翻译（带上下文）
-        translate(w, { extended: msg.extended === true }),
+        translate(w, { extended: msg.extended === true, target: target }),
         // 选段原文翻译（独立请求，保证精确对应）
-        selection !== w ? translate(selection, { extended: msg.extended === true }) : Promise.resolve(null)
+        selection !== w ? translate(selection, { extended: msg.extended === true, target: target }) : Promise.resolve(null)
       ]).then(([fullRes, selRes]) => {
         const combinedOk = (fullRes && fullRes.ok) || (selRes && selRes.ok);
         if (!combinedOk) {
@@ -509,7 +537,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
 
     // 普通翻译（无上下文）：走原有流程
-    translate(w, { extended: msg.extended === true })
+    translate(w, { extended: msg.extended === true, target: target })
       .then(res => {
         if (res && res.ok) recordHistory(w, res);
         sendResponse(res);

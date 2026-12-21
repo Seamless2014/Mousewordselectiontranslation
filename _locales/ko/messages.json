@@ -1,0 +1,330 @@
+{
+  "extName": {
+    "message": "XuanYi — 마우스 오버 사전"
+  },
+  "extDesc": {
+    "message": "영어 단어나 구문에 마우스를 올리면 뜻이 즉시 표시됩니다. 선택한 텍스트는 문장 맥락을 반영해 번역합니다. 오프라인 사전 13.4만 항목 내장, 온라인 번역은 선택 사항입니다."
+  },
+  "cmdToggle": {
+    "message": "마우스 오버 번역 켜기/끄기"
+  },
+  "headerSub": {
+    "message": "영어 단어에 마우스를 올리면 뜻을 표시"
+  },
+  "masterTitle": {
+    "message": "전체 스위치"
+  },
+  "onlineLabel": {
+    "message": "온라인 번역(예비)"
+  },
+  "onlineHint": {
+    "message": "오프라인 사전에 없는 단어를 온라인에서 찾습니다. 끄면 아무 요청도 보내지 않습니다."
+  },
+  "phoneticLabel": {
+    "message": "발음 기호 표시"
+  },
+  "phoneticHint": {
+    "message": "오프라인 항목에는 발음 기호가 있습니다. 온라인 결과는 아직 지원하지 않습니다."
+  },
+  "ttsLabel": {
+    "message": "발음 버튼 표시"
+  },
+  "ttsHint": {
+    "message": "말풍선에 스피커 아이콘을 추가하고 브라우저 내장 음성 합성으로 읽어 줍니다."
+  },
+  "selectionLabel": {
+    "message": "선택 영역 번역 사용"
+  },
+  "selectionHint": {
+    "message": "단어를 더블클릭하거나 텍스트를 선택하면 번역합니다. 선택 번역은 사이트 차단 목록을 무시합니다."
+  },
+  "ballLabel": {
+    "message": "플로팅 버튼 표시"
+  },
+  "ballHint": {
+    "message": "페이지 오른쪽 아래에 빠른 전환 버튼을 표시합니다."
+  },
+  "delayLabel": {
+    "message": "마우스 오버 지연"
+  },
+  "delayHint": {
+    "message": "말풍선이 뜨기까지 커서를 두는 시간입니다. 너무 짧으면 잘못 조회됩니다."
+  },
+  "dictLabel": {
+    "message": "오프라인 사전"
+  },
+  "dictHint": {
+    "message": "내장된 단어와 구문을 로컬에서 조회하며 지연이 없습니다."
+  },
+  "siteLabel": {
+    "message": "이 사이트에서 사용 안 함"
+  },
+  "siteHintIdle": {
+    "message": "이 사이트에서는 자동 뜻풀이를 표시하지 않습니다."
+  },
+  "siteHintDisabled": {
+    "message": "이 사이트에서 사용 안 함($HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "현재 탭의 도메인을 읽을 수 없습니다."
+  },
+  "siteBtnDisable": {
+    "message": "사용 안 함"
+  },
+  "siteBtnDisabled": {
+    "message": "사용 안 함"
+  },
+  "sitesHeader": {
+    "message": "사용 안 함 사이트($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "삭제"
+  },
+  "wordsTitle": {
+    "message": "단어장"
+  },
+  "wordsRefresh": {
+    "message": "새로고침"
+  },
+  "wordsExport": {
+    "message": "내보내기"
+  },
+  "wordsClear": {
+    "message": "비우기"
+  },
+  "wordsHint": {
+    "message": "조회한 단어는 로컬에만 저장되며 업로드되지 않습니다."
+  },
+  "wordsEmpty": {
+    "message": "아직 단어가 없습니다"
+  },
+  "wordsFailed": {
+    "message": "불러오기 실패"
+  },
+  "wordsDelete": {
+    "message": "삭제"
+  },
+  "footerHint": {
+    "message": "<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> 로 켜고 끄기 · 우클릭 메뉴도 사용 가능 · <kbd>Esc</kbd> 로 말풍선 닫기"
+  },
+  "statusSaveFailed": {
+    "message": "저장 실패: "
+  },
+  "statusReadFailed": {
+    "message": "설정 읽기 실패: "
+  },
+  "statusExported": {
+    "message": "$COUNT$개 단어를 내보냈습니다",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "단어장이 비어 있습니다"
+  },
+  "statusExportFailed": {
+    "message": "내보내기 실패: "
+  },
+  "statusClearEmpty": {
+    "message": "단어장이 이미 비어 있습니다"
+  },
+  "confirmClear": {
+    "message": "저장된 $COUNT$개 단어를 모두 지울까요? 되돌릴 수 없습니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "단어장을 비웠습니다"
+  },
+  "statusClearFailed": {
+    "message": "비우기 실패"
+  },
+  "statusDeleteFailed": {
+    "message": "삭제 실패"
+  },
+  "dictNotLoaded": {
+    "message": "로드 안 됨"
+  },
+  "dictCountValue": {
+    "message": "$COUNT$개 항목",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "핵심 단어 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "확장 단어 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "구문 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "백그라운드에서 한 번만 보관하며 메모리는 탭 수에 따라 늘지 않습니다"
+  },
+  "dictCountFallbackTitle": {
+    "message": "사전이 아직 준비되지 않았습니다. 확장 프로그램을 다시 로드한 뒤 시도하세요"
+  },
+  "csvHeader": {
+    "message": "단어,발음 기호,뜻,출처,시간"
+  },
+  "csvFileName": {
+    "message": "단어장.csv"
+  },
+  "loading": {
+    "message": "조회 중…"
+  },
+  "ttsPlay": {
+    "message": "클릭하여 발음"
+  },
+  "inflectRoot": {
+    "message": "원형: "
+  },
+  "noDefinition": {
+    "message": "뜻 없음"
+  },
+  "badgeLocal": {
+    "message": "오프라인"
+  },
+  "badgeExtra": {
+    "message": "오프라인 · 확장"
+  },
+  "badgeCompound": {
+    "message": "오프라인 · 합성어"
+  },
+  "badgePhrase": {
+    "message": "오프라인 · 구문"
+  },
+  "badgeOnline": {
+    "message": "온라인"
+  },
+  "tagSelection": {
+    "message": "선택 영역"
+  },
+  "noTranslation": {
+    "message": "번역 없음"
+  },
+  "offlineOnly": {
+    "message": "오프라인 사전에 없음(온라인 번역 꺼짐)"
+  },
+  "retrySlow": {
+    "message": "네트워크가 느려 재시도 중…"
+  },
+  "errContext": {
+    "message": "번역 실패: 확장 프로그램이 갱신되었습니다. 페이지를 새로고침하세요"
+  },
+  "errOnline": {
+    "message": "온라인 번역 실패"
+  },
+  "errReload": {
+    "message": "확장 프로그램이 갱신되었습니다. 페이지를 새로고침(F5)한 뒤 사용하세요"
+  },
+  "selNeedsOnline": {
+    "message": "선택 영역 번역에는 온라인 번역이 필요합니다"
+  },
+  "selTranslated": {
+    "message": "선택 영역"
+  },
+  "fullTranslated": {
+    "message": "전체 문맥"
+  },
+  "ballTitle": {
+    "message": "XuanYi: 클릭하여 켜고 끄기, 드래그하여 이동(Alt+Shift+T)"
+  },
+  "ballOn": {
+    "message": "譯"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "개인정보"
+  },
+  "termsLink": {
+    "message": "이용약관"
+  },
+  "aboutLicenses": {
+    "message": "사전 데이터: ECDICT(MIT 라이선스)"
+  },
+  "uiLangLabel": {
+    "message": "인터페이스 언어"
+  },
+  "uiLangHint": {
+    "message": "이 패널과 말풍선의 언어입니다. '자동'은 브라우저를 따릅니다."
+  },
+  "targetLangLabel": {
+    "message": "뜻 표시 언어"
+  },
+  "targetLangHint": {
+    "message": "뜻을 표시할 언어입니다. 중국어 이외의 언어는 온라인 번역을 사용합니다."
+  },
+  "langAuto": {
+    "message": "자동(브라우저 따르기)"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "이 언어로 뜻을 보려면 온라인 번역이 필요합니다"
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "extName": {
+    "message": "XuanYi — Dictionnaire au survol"
+  },
+  "extDesc": {
+    "message": "Survolez un mot ou une expression anglaise pour afficher sa définition instantanément. Le texte sélectionné est traduit avec le contexte de la phrase. 134 k entrées hors ligne incluses ; la traduction en ligne est facultative."
+  },
+  "cmdToggle": {
+    "message": "Activer ou désactiver la traduction au survol"
+  },
+  "headerSub": {
+    "message": "Survolez un mot anglais pour voir sa définition"
+  },
+  "masterTitle": {
+    "message": "Interrupteur principal"
+  },
+  "onlineLabel": {
+    "message": "Traduction en ligne de secours"
+  },
+  "onlineHint": {
+    "message": "Interroge un service en ligne quand le mot est absent du dictionnaire hors ligne. Désactivé, aucune requête n'est envoyée."
+  },
+  "phoneticLabel": {
+    "message": "Afficher la phonétique"
+  },
+  "phoneticHint": {
+    "message": "Les entrées hors ligne incluent la phonétique ; les résultats en ligne non."
+  },
+  "ttsLabel": {
+    "message": "Afficher le bouton de prononciation"
+  },
+  "ttsHint": {
+    "message": "Ajoute un haut-parleur dans la bulle, avec le moteur vocal du navigateur."
+  },
+  "selectionLabel": {
+    "message": "Activer la traduction de sélection"
+  },
+  "selectionHint": {
+    "message": "Double-cliquez sur un mot ou sélectionnez du texte pour le traduire. La sélection ignore la liste des sites désactivés."
+  },
+  "ballLabel": {
+    "message": "Afficher la boule flottante"
+  },
+  "ballHint": {
+    "message": "Affiche un bouton rapide en bas à droite de la page."
+  },
+  "delayLabel": {
+    "message": "Délai de survol"
+  },
+  "delayHint": {
+    "message": "Temps de survol avant l'apparition de la bulle. Trop court provoque des recherches involontaires."
+  },
+  "dictLabel": {
+    "message": "Dictionnaire hors ligne"
+  },
+  "dictHint": {
+    "message": "Mots et expressions intégrés, recherche locale sans latence."
+  },
+  "siteLabel": {
+    "message": "Désactiver sur ce site"
+  },
+  "siteHintIdle": {
+    "message": "N'affiche plus les définitions automatiques sur ce site."
+  },
+  "siteHintDisabled": {
+    "message": "Désactivé sur ce site ($HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "Impossible de lire le domaine de l'onglet actif."
+  },
+  "siteBtnDisable": {
+    "message": "Désactiver"
+  },
+  "siteBtnDisabled": {
+    "message": "Désactivé"
+  },
+  "sitesHeader": {
+    "message": "Sites désactivés ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "Retirer"
+  },
+  "wordsTitle": {
+    "message": "Carnet de mots"
+  },
+  "wordsRefresh": {
+    "message": "Actualiser"
+  },
+  "wordsExport": {
+    "message": "Exporter"
+  },
+  "wordsClear": {
+    "message": "Vider"
+  },
+  "wordsHint": {
+    "message": "Les mots consultés sont enregistrés localement. Rien n'est envoyé."
+  },
+  "wordsEmpty": {
+    "message": "Aucun mot pour l'instant"
+  },
+  "wordsFailed": {
+    "message": "Échec du chargement"
+  },
+  "wordsDelete": {
+    "message": "Supprimer"
+  },
+  "footerHint": {
+    "message": "Raccourci <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> pour activer/désactiver · le menu contextuel fonctionne aussi · <kbd>Échap</kbd> ferme la bulle"
+  },
+  "statusSaveFailed": {
+    "message": "Échec de l'enregistrement : "
+  },
+  "statusReadFailed": {
+    "message": "Échec du chargement des réglages : "
+  },
+  "statusExported": {
+    "message": "$COUNT$ mots exportés",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "Le carnet de mots est vide"
+  },
+  "statusExportFailed": {
+    "message": "Échec de l'export : "
+  },
+  "statusClearEmpty": {
+    "message": "Le carnet de mots est déjà vide"
+  },
+  "confirmClear": {
+    "message": "Vider les $COUNT$ mots enregistrés ? Action irréversible.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "Carnet de mots vidé"
+  },
+  "statusClearFailed": {
+    "message": "Échec de la suppression"
+  },
+  "statusDeleteFailed": {
+    "message": "Échec de la suppression"
+  },
+  "dictNotLoaded": {
+    "message": "Non chargé"
+  },
+  "dictCountValue": {
+    "message": "$COUNT$ entrées",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "Mots essentiels : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "Mots étendus : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "Expressions : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "chargé une seule fois par le service d'arrière-plan ; la mémoire ne croît pas avec les onglets"
+  },
+  "dictCountFallbackTitle": {
+    "message": "Dictionnaire pas encore prêt — rechargez l'extension et réessayez"
+  },
+  "csvHeader": {
+    "message": "Mot,Phonétique,Définition,Source,Date"
+  },
+  "csvFileName": {
+    "message": "carnet-de-mots.csv"
+  },
+  "loading": {
+    "message": "Recherche…"
+  },
+  "ttsPlay": {
+    "message": "Cliquer pour prononcer"
+  },
+  "inflectRoot": {
+    "message": "Racine : "
+  },
+  "noDefinition": {
+    "message": "Aucune définition"
+  },
+  "badgeLocal": {
+    "message": "Hors ligne"
+  },
+  "badgeExtra": {
+    "message": "Hors ligne · Étendu"
+  },
+  "badgeCompound": {
+    "message": "Hors ligne · Composé"
+  },
+  "badgePhrase": {
+    "message": "Hors ligne · Expression"
+  },
+  "badgeOnline": {
+    "message": "En ligne"
+  },
+  "tagSelection": {
+    "message": "Sélection"
+  },
+  "noTranslation": {
+    "message": "Aucune traduction"
+  },
+  "offlineOnly": {
+    "message": "Absent du dictionnaire hors ligne (traduction en ligne désactivée)"
+  },
+  "retrySlow": {
+    "message": "Réseau lent, nouvelle tentative…"
+  },
+  "errContext": {
+    "message": "Échec de la traduction : extension rechargée, veuillez rafraîchir la page"
+  },
+  "errOnline": {
+    "message": "Échec de la traduction en ligne"
+  },
+  "errReload": {
+    "message": "Extension mise à jour. Rafraîchissez la page (F5)."
+  },
+  "selNeedsOnline": {
+    "message": "La traduction de sélection nécessite la traduction en ligne"
+  },
+  "selTranslated": {
+    "message": "Sélection"
+  },
+  "fullTranslated": {
+    "message": "Contexte complet"
+  },
+  "ballTitle": {
+    "message": "XuanYi : cliquer pour activer/désactiver, glisser pour déplacer (Alt+Shift+T)"
+  },
+  "ballOn": {
+    "message": "T"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "Confidentialité"
+  },
+  "termsLink": {
+    "message": "Conditions"
+  },
+  "aboutLicenses": {
+    "message": "Données du dictionnaire : ECDICT (licence MIT)"
+  },
+  "uiLangLabel": {
+    "message": "Langue de l'interface"
+  },
+  "uiLangHint": {
+    "message": "Langue de ce panneau et de la bulle. Auto suit votre navigateur."
+  },
+  "targetLangLabel": {
+    "message": "Langue des définitions"
+  },
+  "targetLangHint": {
+    "message": "Langue des définitions affichées. Les langues autres que le chinois passent par la traduction en ligne."
+  },
+  "langAuto": {
+    "message": "Auto (suivre le navigateur)"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "Cette langue de définition nécessite la traduction en ligne"
+  }
+}

@@ -281,5 +281,53 @@
   },
   "aboutLicenses": {
     "message": "Dictionary data: ECDICT (MIT License)"
+  },
+  "uiLangLabel": {
+    "message": "Interface language"
+  },
+  "uiLangHint": {
+    "message": "Language of this panel and the hover bubble. Auto follows your browser."
+  },
+  "targetLangLabel": {
+    "message": "Definition language"
+  },
+  "targetLangHint": {
+    "message": "Language the definitions are shown in. Languages other than Chinese use online translation."
+  },
+  "langAuto": {
+    "message": "Auto (follow browser)"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "This definition language needs online translation"
   }
 }

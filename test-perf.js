@@ -19,9 +19,11 @@ const DIR = __dirname;
 const pending = [];
 let fetchCallCount = 0;
 let fetchPlan = [];   // [{ match, delay, ok, body, status }]
+let fetchUrls = [];   // 记录请求 URL，用于校验目标语言是否透传到通道
 
 global.fetch = function (url, opts) {
   fetchCallCount++;
+  fetchUrls.push(url);
   const plan = fetchPlan.find(p => url.includes(p.match)) || { delay: 50, ok: true };
   return new Promise((resolve, reject) => {
     const signal = opts && opts.signal;
@@ -94,6 +96,7 @@ const api = {
   noteChannelSuccess: workerSandbox.noteChannelSuccess,
   noteChannelFailure: workerSandbox.noteChannelFailure,
   isChannelCoolingDown: workerSandbox.isChannelCoolingDown,
+  normalizeTarget: workerSandbox.normalizeTarget,
   CHANNEL_TIMEOUT: vm.runInContext("CHANNEL_TIMEOUT", workerSandbox),
   TOTAL_TIMEOUT: vm.runInContext("TOTAL_TIMEOUT", workerSandbox),
 };
@@ -226,6 +229,41 @@ function mmPlan(delay, ok = true) {
   check("场景5 缓存：返回成功", r && r.ok === true);
   check("场景5 缓存：命中后无网络请求", fetchCallCount === 0, "实际 " + fetchCallCount);
   check("场景5 缓存：命中延迟 < 20ms（实测 " + dt + "ms）", dt < 20);
+
+  // ---- 5b. 目标语言（出海多语言）----
+  // 关键契约：target 必须真正透传到两条在线通道，并且不同目标语言
+  // 不能共用同一份缓存（否则先查中文、再切日语会读到中文释义）。
+  fetchPlan = [googlePlan(40), mmPlan(50)];
+  fetchUrls = [];
+  fetchCallCount = 0;
+  r = await api.translate("translate-me", { target: "ja" });
+  const urls = fetchUrls.join(" ");
+  check("场景5b 目标语言：请求成功", r && r.ok === true);
+  check("场景5b 目标语言：Google 通道使用 tl=ja", /\?[^ ]*tl=ja(&|$)/.test(urls), urls.slice(0, 90));
+  check("场景5b 目标语言：MyMemory 通道使用 langpair=en|ja",
+    /langpair=en\|ja&/.test(urls), urls.slice(0, 90));
+
+  // 归一化：大小写/下划线容错，非白名单回落简体中文
+  check("场景5b 目标语言归一化：zh_tw → zh-TW",
+    api.normalizeTarget("zh_tw") === "zh-TW");
+  check("场景5b 目标语言归一化：zh-TW → zh-TW",
+    api.normalizeTarget("zh-TW") === "zh-TW");
+  check("场景5b 目标语言归一化：未知值回落 zh-CN",
+    api.normalizeTarget("klingon") === "zh-CN" && api.normalizeTarget("") === "zh-CN");
+
+  // 缓存隔离：同一个词换目标语言必须重新请求，切回来才命中缓存
+  fetchPlan = [googlePlan(30), mmPlan(40)];
+  fetchCallCount = 0;
+  await api.translate("targetword", { target: "zh-CN" });
+  const n1 = fetchCallCount;
+  fetchCallCount = 0;
+  await api.translate("targetword", { target: "fr" });
+  const n2 = fetchCallCount;
+  fetchCallCount = 0;
+  await api.translate("targetword", { target: "zh-CN" });
+  const n3 = fetchCallCount;
+  check("场景5c 缓存隔离：不同目标语言各自请求、切回仍命中缓存",
+    n1 > 0 && n2 > 0 && n3 === 0, "zh=" + n1 + " fr=" + n2 + " zh-again=" + n3);
 
   // ---- 6. 失败结果不写入缓存 ----
   const before = api.cacheGet("allfail");

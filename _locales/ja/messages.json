@@ -1,0 +1,330 @@
+{
+  "extName": {
+    "message": "XuanYi（懸訳）— ホバー辞書"
+  },
+  "extDesc": {
+    "message": "英語の単語やフレーズにカーソルを合わせるだけで意味がすぐに表示されます。選択したテキストは文脈を考慮して翻訳します。オフライン辞書 13.4 万項目を内蔵し、オンライン翻訳は任意です。"
+  },
+  "cmdToggle": {
+    "message": "ホバー翻訳のオン・オフ"
+  },
+  "headerSub": {
+    "message": "英語の単語にカーソルを合わせると意味を表示"
+  },
+  "masterTitle": {
+    "message": "メインスイッチ"
+  },
+  "onlineLabel": {
+    "message": "オンライン翻訳（予備）"
+  },
+  "onlineHint": {
+    "message": "オフライン辞書にない単語をオンラインで検索します。オフにすると一切の通信を行いません。"
+  },
+  "phoneticLabel": {
+    "message": "発音記号を表示"
+  },
+  "phoneticHint": {
+    "message": "オフライン項目には発音記号があります。オンライン結果は未対応です。"
+  },
+  "ttsLabel": {
+    "message": "発音ボタンを表示"
+  },
+  "ttsHint": {
+    "message": "吹き出しにスピーカーアイコンを追加し、ブラウザ内蔵の音声合成で読み上げます。"
+  },
+  "selectionLabel": {
+    "message": "選択範囲の翻訳を有効化"
+  },
+  "selectionHint": {
+    "message": "単語をダブルクリックするかテキストを選択すると翻訳します。選択翻訳はサイトの除外設定を無視します。"
+  },
+  "ballLabel": {
+    "message": "フローティングボールを表示"
+  },
+  "ballHint": {
+    "message": "ページ右下にすばやく切り替えられるボタンを表示します。"
+  },
+  "delayLabel": {
+    "message": "ホバー待ち時間"
+  },
+  "delayHint": {
+    "message": "吹き出しが出るまでのカーソル停止時間。短すぎると誤作動します。"
+  },
+  "dictLabel": {
+    "message": "オフライン辞書"
+  },
+  "dictHint": {
+    "message": "内蔵の単語とフレーズをローカルで照合。遅延はありません。"
+  },
+  "siteLabel": {
+    "message": "このサイトで無効化"
+  },
+  "siteHintIdle": {
+    "message": "このサイトでは自動の意味表示を行いません。"
+  },
+  "siteHintDisabled": {
+    "message": "このサイトでは無効です（$HOST$）",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "現在のタブのドメインを取得できません。"
+  },
+  "siteBtnDisable": {
+    "message": "無効化"
+  },
+  "siteBtnDisabled": {
+    "message": "無効"
+  },
+  "sitesHeader": {
+    "message": "無効化したサイト（$COUNT$）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "削除"
+  },
+  "wordsTitle": {
+    "message": "単語帳"
+  },
+  "wordsRefresh": {
+    "message": "更新"
+  },
+  "wordsExport": {
+    "message": "エクスポート"
+  },
+  "wordsClear": {
+    "message": "クリア"
+  },
+  "wordsHint": {
+    "message": "調べた単語は端末内にのみ保存され、送信されません。"
+  },
+  "wordsEmpty": {
+    "message": "まだ単語がありません"
+  },
+  "wordsFailed": {
+    "message": "読み込みに失敗しました"
+  },
+  "wordsDelete": {
+    "message": "削除"
+  },
+  "footerHint": {
+    "message": "<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> でオン・オフ · 右クリックメニューでも切替可 · <kbd>Esc</kbd> で吹き出しを閉じる"
+  },
+  "statusSaveFailed": {
+    "message": "保存に失敗しました："
+  },
+  "statusReadFailed": {
+    "message": "設定の読み込みに失敗しました："
+  },
+  "statusExported": {
+    "message": "$COUNT$ 件の単語を書き出しました",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "単語帳は空です"
+  },
+  "statusExportFailed": {
+    "message": "書き出しに失敗しました："
+  },
+  "statusClearEmpty": {
+    "message": "単語帳はすでに空です"
+  },
+  "confirmClear": {
+    "message": "保存した $COUNT$ 件の単語をすべて削除しますか？元に戻せません。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "単語帳を空にしました"
+  },
+  "statusClearFailed": {
+    "message": "クリアに失敗しました"
+  },
+  "statusDeleteFailed": {
+    "message": "削除に失敗しました"
+  },
+  "dictNotLoaded": {
+    "message": "未読み込み"
+  },
+  "dictCountValue": {
+    "message": "$COUNT$ 項目",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "精選単語 $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "拡張単語 $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "フレーズ $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "バックグラウンドで 1 部だけ保持。メモリはタブ数に比例して増えません"
+  },
+  "dictCountFallbackTitle": {
+    "message": "辞書の準備ができていません。拡張機能を再読み込みしてください"
+  },
+  "csvHeader": {
+    "message": "単語,発音記号,意味,取得元,日時"
+  },
+  "csvFileName": {
+    "message": "単語帳.csv"
+  },
+  "loading": {
+    "message": "検索中…"
+  },
+  "ttsPlay": {
+    "message": "クリックで発音"
+  },
+  "inflectRoot": {
+    "message": "原形："
+  },
+  "noDefinition": {
+    "message": "意味なし"
+  },
+  "badgeLocal": {
+    "message": "オフライン"
+  },
+  "badgeExtra": {
+    "message": "オフライン · 拡張"
+  },
+  "badgeCompound": {
+    "message": "オフライン · 複合語"
+  },
+  "badgePhrase": {
+    "message": "オフライン · フレーズ"
+  },
+  "badgeOnline": {
+    "message": "オンライン"
+  },
+  "tagSelection": {
+    "message": "選択範囲"
+  },
+  "noTranslation": {
+    "message": "訳文なし"
+  },
+  "offlineOnly": {
+    "message": "オフライン辞書に未収録（オンライン翻訳はオフ）"
+  },
+  "retrySlow": {
+    "message": "通信が遅いため再試行中…"
+  },
+  "errContext": {
+    "message": "翻訳に失敗しました：拡張機能が更新されました。ページを再読み込みしてください"
+  },
+  "errOnline": {
+    "message": "オンライン翻訳に失敗しました"
+  },
+  "errReload": {
+    "message": "拡張機能が更新されました。ページを再読み込み（F5）してください"
+  },
+  "selNeedsOnline": {
+    "message": "選択範囲の翻訳にはオンライン翻訳が必要です"
+  },
+  "selTranslated": {
+    "message": "選択範囲"
+  },
+  "fullTranslated": {
+    "message": "全文の文脈"
+  },
+  "ballTitle": {
+    "message": "XuanYi：クリックで切替、ドラッグで移動（Alt+Shift+T）"
+  },
+  "ballOn": {
+    "message": "訳"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "プライバシー"
+  },
+  "termsLink": {
+    "message": "利用規約"
+  },
+  "aboutLicenses": {
+    "message": "辞書データ：ECDICT（MIT ライセンス）"
+  },
+  "uiLangLabel": {
+    "message": "表示言語"
+  },
+  "uiLangHint": {
+    "message": "このパネルと吹き出しの言語です。「自動」はブラウザに従います。"
+  },
+  "targetLangLabel": {
+    "message": "意味の言語"
+  },
+  "targetLangHint": {
+    "message": "意味を表示する言語です。中国語以外はオンライン翻訳を使用します。"
+  },
+  "langAuto": {
+    "message": "自動（ブラウザに従う）"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "この言語の意味表示にはオンライン翻訳が必要です"
+  }
+}

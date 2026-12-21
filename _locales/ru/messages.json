@@ -1,0 +1,330 @@
+{
+  "extName": {
+    "message": "XuanYi — Словарь при наведении"
+  },
+  "extDesc": {
+    "message": "Наведите курсор на любое английское слово или фразу — перевод появится мгновенно. Выделенный текст переводится с учётом контекста предложения. В комплекте 134 тыс. офлайн-статей; онлайн-перевод по желанию."
+  },
+  "cmdToggle": {
+    "message": "Включить или выключить перевод при наведении"
+  },
+  "headerSub": {
+    "message": "Наведите курсор на английское слово, чтобы увидеть перевод"
+  },
+  "masterTitle": {
+    "message": "Общий переключатель"
+  },
+  "onlineLabel": {
+    "message": "Онлайн-перевод (резервный)"
+  },
+  "onlineHint": {
+    "message": "Ищет в интернете, если слова нет в офлайн-словаре. Если выключено, запросы не отправляются."
+  },
+  "phoneticLabel": {
+    "message": "Показывать транскрипцию"
+  },
+  "phoneticHint": {
+    "message": "В офлайн-статьях транскрипция есть; в онлайн-результатах пока нет."
+  },
+  "ttsLabel": {
+    "message": "Показывать кнопку произношения"
+  },
+  "ttsHint": {
+    "message": "Добавляет в подсказку значок динамика; используется встроенный синтезатор речи браузера."
+  },
+  "selectionLabel": {
+    "message": "Перевод по выделению"
+  },
+  "selectionHint": {
+    "message": "Двойной щелчок по слову или выделение текста запускает перевод. Выделение игнорирует список отключённых сайтов."
+  },
+  "ballLabel": {
+    "message": "Показывать плавающий шарик"
+  },
+  "ballHint": {
+    "message": "Показывает быстрый переключатель в правом нижнем углу страницы."
+  },
+  "delayLabel": {
+    "message": "Задержка наведения"
+  },
+  "delayHint": {
+    "message": "Сколько держать курсор, прежде чем появится подсказка. Слишком мало — случайные срабатывания."
+  },
+  "dictLabel": {
+    "message": "Офлайн-словарь"
+  },
+  "dictHint": {
+    "message": "Встроенные слова и фразы, локальный поиск без задержек."
+  },
+  "siteLabel": {
+    "message": "Отключить на этом сайте"
+  },
+  "siteHintIdle": {
+    "message": "Автоматические подсказки на этом сайте больше не показываются."
+  },
+  "siteHintDisabled": {
+    "message": "Отключено на этом сайте ($HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "Не удалось прочитать домен текущей вкладки."
+  },
+  "siteBtnDisable": {
+    "message": "Отключить"
+  },
+  "siteBtnDisabled": {
+    "message": "Отключено"
+  },
+  "sitesHeader": {
+    "message": "Отключённые сайты ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "Удалить"
+  },
+  "wordsTitle": {
+    "message": "Словарь изученных слов"
+  },
+  "wordsRefresh": {
+    "message": "Обновить"
+  },
+  "wordsExport": {
+    "message": "Экспорт"
+  },
+  "wordsClear": {
+    "message": "Очистить"
+  },
+  "wordsHint": {
+    "message": "Просмотренные слова сохраняются локально. Ничего не отправляется."
+  },
+  "wordsEmpty": {
+    "message": "Пока нет слов"
+  },
+  "wordsFailed": {
+    "message": "Не удалось загрузить"
+  },
+  "wordsDelete": {
+    "message": "Удалить"
+  },
+  "footerHint": {
+    "message": "Сочетание <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> включает и выключает · контекстное меню тоже работает · <kbd>Esc</kbd> закрывает подсказку"
+  },
+  "statusSaveFailed": {
+    "message": "Не удалось сохранить: "
+  },
+  "statusReadFailed": {
+    "message": "Не удалось прочитать настройки: "
+  },
+  "statusExported": {
+    "message": "Экспортировано слов: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "Список слов пуст"
+  },
+  "statusExportFailed": {
+    "message": "Не удалось экспортировать: "
+  },
+  "statusClearEmpty": {
+    "message": "Список слов уже пуст"
+  },
+  "confirmClear": {
+    "message": "Очистить все сохранённые слова ($COUNT$)? Действие необратимо.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "Список слов очищен"
+  },
+  "statusClearFailed": {
+    "message": "Не удалось очистить"
+  },
+  "statusDeleteFailed": {
+    "message": "Не удалось удалить"
+  },
+  "dictNotLoaded": {
+    "message": "Не загружен"
+  },
+  "dictCountValue": {
+    "message": "Статей: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "Основные слова: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "Расширенные слова: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "Фразы: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "хранится один раз в фоновой службе; память не растёт с числом вкладок"
+  },
+  "dictCountFallbackTitle": {
+    "message": "Словарь ещё не готов — перезагрузите расширение и повторите"
+  },
+  "csvHeader": {
+    "message": "Слово,Транскрипция,Перевод,Источник,Время"
+  },
+  "csvFileName": {
+    "message": "my-words.csv"
+  },
+  "loading": {
+    "message": "Идёт поиск…"
+  },
+  "ttsPlay": {
+    "message": "Нажмите, чтобы озвучить"
+  },
+  "inflectRoot": {
+    "message": "Начальная форма: "
+  },
+  "noDefinition": {
+    "message": "Нет перевода"
+  },
+  "badgeLocal": {
+    "message": "Офлайн"
+  },
+  "badgeExtra": {
+    "message": "Офлайн · Расширенный"
+  },
+  "badgeCompound": {
+    "message": "Офлайн · Составное"
+  },
+  "badgePhrase": {
+    "message": "Офлайн · Фраза"
+  },
+  "badgeOnline": {
+    "message": "Онлайн"
+  },
+  "tagSelection": {
+    "message": "Выделение"
+  },
+  "noTranslation": {
+    "message": "Нет перевода"
+  },
+  "offlineOnly": {
+    "message": "Нет в офлайн-словаре (онлайн-перевод отключён)"
+  },
+  "retrySlow": {
+    "message": "Сеть медленная, повторяем…"
+  },
+  "errContext": {
+    "message": "Ошибка перевода: расширение обновилось, обновите страницу"
+  },
+  "errOnline": {
+    "message": "Ошибка онлайн-перевода"
+  },
+  "errReload": {
+    "message": "Расширение обновлено. Обновите страницу (F5)."
+  },
+  "selNeedsOnline": {
+    "message": "Для перевода выделенного текста нужен онлайн-перевод"
+  },
+  "selTranslated": {
+    "message": "Выделенное"
+  },
+  "fullTranslated": {
+    "message": "Полный контекст"
+  },
+  "ballTitle": {
+    "message": "XuanYi: щелчок — включить/выключить, перетаскивание — переместить (Alt+Shift+T)"
+  },
+  "ballOn": {
+    "message": "T"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "Конфиденциальность"
+  },
+  "termsLink": {
+    "message": "Условия"
+  },
+  "aboutLicenses": {
+    "message": "Данные словаря: ECDICT (лицензия MIT)"
+  },
+  "uiLangLabel": {
+    "message": "Язык интерфейса"
+  },
+  "uiLangHint": {
+    "message": "Язык этой панели и подсказок. «Авто» — как в браузере."
+  },
+  "targetLangLabel": {
+    "message": "Язык перевода"
+  },
+  "targetLangHint": {
+    "message": "На каком языке показывать перевод. Для всех языков, кроме китайского, нужен онлайн-перевод."
+  },
+  "langAuto": {
+    "message": "Авто (как в браузере)"
+  },
+  "langZhCn": {
+    "message": "简体中文"
+  },
+  "langZhTw": {
+    "message": "繁體中文"
+  },
+  "langEn": {
+    "message": "English"
+  },
+  "langFr": {
+    "message": "Français"
+  },
+  "langEs": {
+    "message": "Español"
+  },
+  "langRu": {
+    "message": "Русский"
+  },
+  "langJa": {
+    "message": "日本語"
+  },
+  "langKo": {
+    "message": "한국어"
+  },
+  "langPt": {
+    "message": "Português"
+  },
+  "langEl": {
+    "message": "Ελληνικά"
+  },
+  "targetNeedsOnline": {
+    "message": "Для этого языка перевода нужен онлайн-перевод"
+  }
+}
