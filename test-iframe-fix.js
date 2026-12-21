@@ -150,10 +150,12 @@ function runEnsureBall(cfg) {
     },
   };
   // ensureBall 依赖的外部函数，全部用空实现替代（只观察是否被调用）
+  // tt 为页面文案国际化助手，这里直接返回中文兜底值
   const exec = new Function("state", "document", "bindBallDrag", "updateBall",
-    "setEnabled", "applyBallPos", "loadBallPos",
+    "setEnabled", "applyBallPos", "loadBallPos", "tt",
     ensureBallSrc + "\nreturn ensureBall();");
-  const ret = exec(state, document, () => {}, () => {}, () => {}, () => {}, () => { posLoaded++; });
+  const ret = exec(state, document, () => {}, () => {}, () => {}, () => {}, () => { posLoaded++; },
+    (k, fb) => fb);
   return { ret, created, appended, posLoaded, state };
 }
 

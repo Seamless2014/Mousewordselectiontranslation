@@ -5,6 +5,24 @@
 (function () {
   "use strict";
 
+  // ---- 国际化 ----
+  // 文案主体在 _locales/{en,zh_CN}/messages.json；这里的第二个参数是兜底值，
+  // 保证在极端情况下（如语言包缺失）仍能显示中文而不是空白。
+  function t(key, fallback, subs) {
+    try {
+      const msg = chrome.i18n && chrome.i18n.getMessage(key, subs);
+      return msg || fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  // 让 popup 的 lang 跟随浏览器界面语言（影响字体与连字表现）
+  try {
+    document.documentElement.lang =
+      (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || "zh-CN";
+  } catch (_) {}
+
   const DEFAULTS = {
     enabled: true,
     onlineFallback: true,
@@ -36,7 +54,9 @@
     exportWordsBtn: document.getElementById("exportWordsBtn"),
     clearWordsBtn: document.getElementById("clearWordsBtn"),
     wordsHint: document.getElementById("wordsHint"),
-    wordList: document.getElementById("wordList")
+    wordList: document.getElementById("wordList"),
+    footer: document.getElementById("footer"),
+    footerLinks: document.getElementById("footerLinks")
   };
 
   // 当前标签页域名（异步获取，获取后触发 render）
@@ -84,17 +104,18 @@
     // 黑名单按钮状态
     const inList = isSiteInList(currentHost, cfg.disabledSites);
     if (currentHost && inList) {
-      els.disableSiteBtn.textContent = "已停用";
+      els.disableSiteBtn.textContent = t("siteBtnDisabled", "已停用");
       els.disableSiteBtn.classList.add("disabled");
-      els.disableSiteHint.textContent = "当前站点已停用（" + currentHost + "）";
+      els.disableSiteHint.textContent =
+        t("siteHintDisabled", "当前站点已停用（$1）", [currentHost]);
     } else if (currentHost) {
-      els.disableSiteBtn.textContent = "停用";
+      els.disableSiteBtn.textContent = t("siteBtnDisable", "停用");
       els.disableSiteBtn.classList.remove("disabled");
-      els.disableSiteHint.textContent = "当前站点不再自动弹释义。";
+      els.disableSiteHint.textContent = t("siteHintIdle", "当前站点不再自动弹释义。");
     } else {
-      els.disableSiteBtn.textContent = "停用";
+      els.disableSiteBtn.textContent = t("siteBtnDisable", "停用");
       els.disableSiteBtn.classList.add("disabled");
-      els.disableSiteHint.textContent = "无法读取当前标签页域名。";
+      els.disableSiteHint.textContent = t("siteHintNoHost", "无法读取当前标签页域名。");
     }
     renderSites();
   }
@@ -108,11 +129,13 @@
       return;
     }
     els.siteList.style.display = "block";
-    let html = '<div class="sites-hd">已停用站点（' + list.length + '）</div>';
+    let html = '<div class="sites-hd">' +
+      t("sitesHeader", "已停用站点（$1）", [String(list.length)]) + '</div>';
     list.forEach(site => {
       html += '<div class="site-item"><span class="name" title="' +
               site + '">' + site + '</span>' +
-              '<span class="del" data-site="' + site + '">移除</span></div>';
+              '<span class="del" data-site="' + site + '">' +
+              t("siteRemove", "移除") + '</span></div>';
     });
     els.siteList.innerHTML = html;
   }
@@ -141,7 +164,7 @@
     Object.assign(cfg, patch);
     chrome.storage.sync.set(patch, () => {
       if (chrome.runtime.lastError) {
-        showStatus("保存失败：" + chrome.runtime.lastError.message, "warn");
+        showStatus(t("statusSaveFailed", "保存失败：") + chrome.runtime.lastError.message, "warn");
       }
     });
     render();
@@ -179,7 +202,7 @@
   // ---- 初始化 ----
   chrome.storage.sync.get(DEFAULTS, stored => {
     if (chrome.runtime.lastError) {
-      showStatus("读取配置失败：" + chrome.runtime.lastError.message, "warn");
+      showStatus(t("statusReadFailed", "读取配置失败：") + chrome.runtime.lastError.message, "warn");
       render();
     } else {
       cfg = Object.assign({}, DEFAULTS, stored);
@@ -217,18 +240,21 @@
     try {
       chrome.runtime.sendMessage({ type: "HT_DICT_INFO" }, resp => {
         if (chrome.runtime.lastError || !resp || !resp.ok || !resp.total) {
-          els.dictCount.textContent = "未加载";
-          els.dictCount.title = "后台词库尚未就绪，扩展重载后重试";
+          els.dictCount.textContent = t("dictNotLoaded", "未加载");
+          els.dictCount.title = t("dictCountFallbackTitle", "后台词库尚未就绪，扩展重载后重试");
           return;
         }
-        els.dictCount.textContent = resp.total.toLocaleString() + " 条";
-        var parts = ["精选单词 " + resp.core + " 条", "扩展单词 " + resp.extra + " 条"];
-        if (resp.phrase) parts.push("词组 " + resp.phrase + " 条");
+        els.dictCount.textContent = t("dictCountValue", "$1 条", [resp.total.toLocaleString()]);
+        var parts = [
+          t("dictPartCore", "精选单词 $1 条", [String(resp.core)]),
+          t("dictPartExtra", "扩展单词 $1 条", [String(resp.extra)])
+        ];
+        if (resp.phrase) parts.push(t("dictPartPhrase", "词组 $1 条", [String(resp.phrase)]));
         els.dictCount.title =
-          parts.join(" + ") + "（由后台统一持有，内存不随标签页增长）";
+          parts.join(" + ") + "（" + t("dictCountNote", "由后台统一持有，内存不随标签页增长") + "）";
       });
     } catch (_) {
-      els.dictCount.textContent = "未加载";
+      els.dictCount.textContent = t("dictNotLoaded", "未加载");
     }
   }
   // ---------- 生词本（v1.5.0）----------
@@ -251,7 +277,8 @@
       chrome.runtime.sendMessage({ type: "HT_GET_WORDS" }, resp => {
         if (chrome.runtime.lastError || !resp || !resp.ok) {
           els.wordsCount.textContent = "—";
-          els.wordList.innerHTML = '<div class="words-empty">读取失败</div>';
+          els.wordList.innerHTML = '<div class="words-empty">' +
+            escapeHtml(t("wordsFailed", "读取失败")) + '</div>';
           wordsCache = [];
           return;
         }
@@ -259,7 +286,8 @@
         wordsCache = words;
         els.wordsCount.textContent = String(words.length);
         if (!words.length) {
-          els.wordList.innerHTML = '<div class="words-empty">暂无查词记录</div>';
+          els.wordList.innerHTML = '<div class="words-empty">' +
+            escapeHtml(t("wordsEmpty", "暂无查词记录")) + '</div>';
           return;
         }
         let html = "";
@@ -271,7 +299,8 @@
             '<div class="w-row1">' +
               '<span class="w-word" title="' + escapeAttr(w) + '">' + escapeHtml(w) + '</span>' +
               (phon ? '<span class="w-phon">/' + escapeHtml(phon) + '/</span>' : '') +
-              '<span class="w-del" data-word="' + escapeAttr(w) + '">删除</span>' +
+              '<span class="w-del" data-word="' + escapeAttr(w) + '">' +
+                escapeHtml(t("wordsDelete", "删除")) + '</span>' +
             '</div>' +
             (plain ? '<div class="w-plain">' + escapeHtml(plain) + '</div>' : '') +
           '</div>';
@@ -280,7 +309,8 @@
       });
     } catch (e) {
       els.wordsCount.textContent = "—";
-      els.wordList.innerHTML = '<div class="words-empty">读取失败</div>';
+      els.wordList.innerHTML = '<div class="words-empty">' +
+        escapeHtml(t("wordsFailed", "读取失败")) + '</div>';
       wordsCache = [];
     }
   }
@@ -295,12 +325,12 @@
   /** 导出当前生词本为 CSV 文件（带 UTF-8 BOM，Excel 可正确识别中文）*/
   function exportCsv() {
     if (!wordsCache.length) {
-      showStatus("生词本为空，无内容可导出", "warn");
+      showStatus(t("statusExportEmpty", "生词本为空，无内容可导出"), "warn");
       return;
     }
-    const rows = ["单词,音标,释义,来源,时间"];
+    const rows = [t("csvHeader", "单词,音标,释义,来源,时间")];
     for (const it of wordsCache) {
-      const date = it && it.ts ? new Date(it.ts).toLocaleString("zh-CN") : "";
+      const date = it && it.ts ? new Date(it.ts).toLocaleString(navigator.language || undefined) : "";
       rows.push([
         csvField(it && it.word),
         csvField(it && it.phonetic),
@@ -314,35 +344,37 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "生词本.csv";
+      a.download = t("csvFileName", "生词本.csv");
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showStatus("已导出 " + wordsCache.length + " 条生词", "info");
+      showStatus(t("statusExported", "已导出 $1 条生词", [String(wordsCache.length)]), "info");
     } catch (e) {
-      showStatus("导出失败：" + (e && e.message ? e.message : e), "warn");
+      showStatus(t("statusExportFailed", "导出失败：") + (e && e.message ? e.message : e), "warn");
     }
   }
 
   /** 清空生词本（二次确认）*/
   function clearWords() {
     if (!wordsCache.length) {
-      showStatus("生词本已为空", "info");
+      showStatus(t("statusClearEmpty", "生词本已为空"), "info");
       return;
     }
-    if (!window.confirm("确定清空全部 " + wordsCache.length + " 条生词？此操作不可撤销。")) return;
+    if (!window.confirm(t("confirmClear", "确定清空全部 $1 条生词？此操作不可撤销。",
+      [String(wordsCache.length)]))) return;
     try {
       chrome.runtime.sendMessage({ type: "HT_CLEAR_WORDS" }, resp => {
         if (chrome.runtime.lastError || !resp || !resp.ok) {
-          showStatus("清空失败", "warn");
+          showStatus(t("statusClearFailed", "清空失败"), "warn");
           return;
         }
-        showStatus("已清空生词本", "info");
+        showStatus(t("statusClearDone", "已清空生词本"), "info");
         renderWords();
       });
     } catch (e) {
-      showStatus("清空失败：" + (e && e.message ? e.message : e), "warn");
+      showStatus(t("statusClearFailed", "清空失败") + "：" +
+        (e && e.message ? e.message : e), "warn");
     }
   }
 
@@ -352,13 +384,14 @@
     try {
       chrome.runtime.sendMessage({ type: "HT_DEL_WORD", word: word }, resp => {
         if (chrome.runtime.lastError || !resp || !resp.ok) {
-          showStatus("删除失败", "warn");
+          showStatus(t("statusDeleteFailed", "删除失败"), "warn");
           return;
         }
         renderWords();
       });
     } catch (e) {
-      showStatus("删除失败：" + (e && e.message ? e.message : e), "warn");
+      showStatus(t("statusDeleteFailed", "删除失败") + "：" +
+        (e && e.message ? e.message : e), "warn");
     }
   }
 
@@ -371,6 +404,29 @@
     const del = e.target.closest && e.target.closest(".w-del");
     if (del) delWord(del.getAttribute("data-word"));
   });
+
+  // 静态文案统一由 data-i18n 注入。
+  // 注意：Chrome 不会替换 HTML 里的 __MSG_xxx__ 占位符（真机实测会原样显示），
+  // 所以 popup.html 只用 data-i18n / data-i18n-title 标记 key，文案在运行时取。
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.getAttribute("data-i18n"), el.textContent);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    el.title = t(el.getAttribute("data-i18n-title"), "");
+  });
+
+  // 页脚由 JS 注入（含 <kbd> 标记，不能用纯 textContent）
+  els.footer.innerHTML = t("footerHint",
+    "快捷键 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> 开关取词 · 右键菜单也可切换 · 按 <kbd>Esc</kbd> 关闭当前气泡");
+
+  // 合规入口：隐私政策 / 使用条款 / 词典许可。商店审核会检查隐私政策是否可达。
+  els.footerLinks.innerHTML =
+    '<a href="https://translate.hnyingyou.cn/privacy.html" target="_blank" rel="noopener">' +
+      t("privacyLink", "隐私政策") + '</a> · ' +
+    '<a href="https://translate.hnyingyou.cn/terms.html" target="_blank" rel="noopener">' +
+      t("termsLink", "使用条款") + '</a>' +
+    '<span class="ft-license">' +
+      t("aboutLicenses", "词典数据来源：ECDICT（MIT 许可）") + '</span>';
 
   renderWords();
   renderDictCount();

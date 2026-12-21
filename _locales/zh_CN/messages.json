@@ -1,0 +1,285 @@
+{
+  "extName": {
+    "message": "悬译 XuanYi",
+    "description": "扩展名称（商店与工具栏显示）"
+  },
+  "extDesc": {
+    "message": "悬译 XuanYi：鼠标悬停在英文单词或词组上自动显示中文释义。划词/选段自动扩展到句子边界并结合段落上下文翻译。内置约 13.4 万条离线词条，在线兜底可关闭。",
+    "description": "扩展描述（商店显示）"
+  },
+  "cmdToggle": {
+    "message": "开启/关闭悬译",
+    "description": "快捷键描述"
+  },
+  "headerSub": {
+    "message": "鼠标悬停英文单词，即时显示中文释义"
+  },
+  "masterTitle": {
+    "message": "总开关"
+  },
+  "onlineLabel": {
+    "message": "在线兜底翻译"
+  },
+  "onlineHint": {
+    "message": "本地词库未收录时联网查询。关闭后完全离线，不发出任何请求。"
+  },
+  "phoneticLabel": {
+    "message": "显示音标"
+  },
+  "phoneticHint": {
+    "message": "本地扩展词库自带音标；在线结果暂不含音标。"
+  },
+  "ttsLabel": {
+    "message": "显示发音按钮"
+  },
+  "ttsHint": {
+    "message": "气泡单词旁显示小喇叭，点击朗读（使用浏览器内置 TTS 引擎）。"
+  },
+  "selectionLabel": {
+    "message": "启用划词查询"
+  },
+  "selectionHint": {
+    "message": "双击单词或拖选文本时自动查询并显示释义（划词位置不受站点黑名单限制）。"
+  },
+  "ballLabel": {
+    "message": "显示悬浮球"
+  },
+  "ballHint": {
+    "message": "页面右下角显示快捷开关按钮。"
+  },
+  "delayLabel": {
+    "message": "触发延迟"
+  },
+  "delayHint": {
+    "message": "悬停多久后弹出释义，过短容易误触发。"
+  },
+  "dictLabel": {
+    "message": "本地词库规模"
+  },
+  "dictHint": {
+    "message": "内置常用单词与词组，离线零延迟命中。"
+  },
+  "siteLabel": {
+    "message": "在此站点停用"
+  },
+  "siteHintIdle": {
+    "message": "当前站点不再自动弹释义。"
+  },
+  "siteHintDisabled": {
+    "message": "当前站点已停用（$HOST$）",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "无法读取当前标签页域名。"
+  },
+  "siteBtnDisable": {
+    "message": "停用"
+  },
+  "siteBtnDisabled": {
+    "message": "已停用"
+  },
+  "sitesHeader": {
+    "message": "已停用站点（$COUNT$）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "移除"
+  },
+  "wordsTitle": {
+    "message": "生词本"
+  },
+  "wordsRefresh": {
+    "message": "刷新"
+  },
+  "wordsExport": {
+    "message": "导出"
+  },
+  "wordsClear": {
+    "message": "清空"
+  },
+  "wordsHint": {
+    "message": "查词命中后自动收录，仅本地存储，不上传任何服务器。"
+  },
+  "wordsEmpty": {
+    "message": "暂无查词记录"
+  },
+  "wordsFailed": {
+    "message": "读取失败"
+  },
+  "wordsDelete": {
+    "message": "删除"
+  },
+  "footerHint": {
+    "message": "快捷键 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> 开关取词 · 右键菜单也可切换 · 按 <kbd>Esc</kbd> 关闭当前气泡"
+  },
+  "statusSaveFailed": {
+    "message": "保存失败："
+  },
+  "statusReadFailed": {
+    "message": "读取配置失败："
+  },
+  "statusExported": {
+    "message": "已导出 $COUNT$ 条生词",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "生词本为空，无内容可导出"
+  },
+  "statusExportFailed": {
+    "message": "导出失败："
+  },
+  "statusClearEmpty": {
+    "message": "生词本已为空"
+  },
+  "confirmClear": {
+    "message": "确定清空全部 $COUNT$ 条生词？此操作不可撤销。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "已清空生词本"
+  },
+  "statusClearFailed": {
+    "message": "清空失败"
+  },
+  "statusDeleteFailed": {
+    "message": "删除失败"
+  },
+  "dictNotLoaded": {
+    "message": "未加载"
+  },
+  "dictCountValue": {
+    "message": "$COUNT$ 条",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "精选单词 $COUNT$ 条",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "扩展单词 $COUNT$ 条",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "词组 $COUNT$ 条",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "由后台统一持有，内存不随标签页增长"
+  },
+  "dictCountFallbackTitle": {
+    "message": "后台词库尚未就绪，扩展重载后重试"
+  },
+  "csvHeader": {
+    "message": "单词,音标,释义,来源,时间"
+  },
+  "csvFileName": {
+    "message": "生词本.csv"
+  },
+  "loading": {
+    "message": "查询中…"
+  },
+  "ttsPlay": {
+    "message": "点击朗读"
+  },
+  "inflectRoot": {
+    "message": "原形："
+  },
+  "noDefinition": {
+    "message": "无释义"
+  },
+  "badgeLocal": {
+    "message": "本地词库"
+  },
+  "badgeExtra": {
+    "message": "本地词库 · 扩展"
+  },
+  "badgeCompound": {
+    "message": "本地词库 · 组合"
+  },
+  "badgePhrase": {
+    "message": "本地词库 · 词组"
+  },
+  "badgeOnline": {
+    "message": "在线翻译"
+  },
+  "tagSelection": {
+    "message": "选段"
+  },
+  "noTranslation": {
+    "message": "无译文"
+  },
+  "offlineOnly": {
+    "message": "本地词库未收录（在线兜底已关闭）"
+  },
+  "retrySlow": {
+    "message": "网络较慢，重试中…"
+  },
+  "errContext": {
+    "message": "翻译失败：扩展上下文失效，请刷新页面"
+  },
+  "errOnline": {
+    "message": "在线翻译失败"
+  },
+  "errReload": {
+    "message": "扩展已更新，请刷新页面（F5）后使用"
+  },
+  "selNeedsOnline": {
+    "message": "划词翻译需开启在线兜底"
+  },
+  "selTranslated": {
+    "message": "选段译文"
+  },
+  "fullTranslated": {
+    "message": "完整译文"
+  },
+  "ballTitle": {
+    "message": "悬译：点击开启/关闭，可拖动调整位置（Alt+Shift+T）"
+  },
+  "ballOn": {
+    "message": "译"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "隐私政策"
+  },
+  "termsLink": {
+    "message": "使用条款"
+  },
+  "aboutLicenses": {
+    "message": "词典数据来源：ECDICT（MIT 许可）"
+  }
+}

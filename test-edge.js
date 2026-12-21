@@ -119,7 +119,7 @@ t("content.js 去重键为「单词 + 最长候选」",
 t("content.js 缓存键与去重键一致",
   /const\s+key\s*=\s*rawWord\.toLowerCase\(\)\s*\+\s*"\\u0000"/.test(contentSrc));
 t("content.js 气泡角标区分词组来源",
-  /tier\s*===\s*"phrase"\s*\?\s*"本地词库 · 词组"/.test(contentSrc));
+  /tier\s*===\s*"phrase"\s*\?\s*tt\("badgePhrase"/.test(contentSrc));
 t("background.js 分层优先：core 单词直接胜出",
   /wordHit\.tier\s*===\s*"core"[\s\S]{0,200}buildLocalResult\(wordHit\)/.test(bgSrc));
 t("background.js 分层优先：词组按候选顺序命中即止",

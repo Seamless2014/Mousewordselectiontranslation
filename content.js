@@ -89,6 +89,18 @@
     siteDisabled: false      // 当前站点是否在黑名单中（运行时判断）
   };
 
+  // ---------- 页面内文案国际化 ----------
+  // 内容脚本可以调用 chrome.i18n.getMessage（只读、无需额外权限）。
+  // 第二个参数是中文兜底，保证语言包缺失时界面不至于空白。
+  function tt(key, fallback, subs) {
+    try {
+      const m = chrome.i18n && chrome.i18n.getMessage(key, subs);
+      return m || fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   // ---------- 缓存（LRU）----------
   // 命中时移到末尾（最近使用），写入时超上限淘汰最旧一条，
   // 与后台 cacheGet/cacheSet 保持同一套语义。
@@ -503,7 +515,7 @@
     state.currentTtsWord = "";   // 加载中无发音目标，清空防止旧值误读
     el.innerHTML =
       '<div class="ht-word">' + escapeHtml(word) + '</div>' +
-      '<div class="ht-loading">' + escapeHtml(text || "查询中…") + '</div>';
+      '<div class="ht-loading">' + escapeHtml(text || tt("loading", "查询中…")) + '</div>';
     positionBubble(el);
   }
 
@@ -515,7 +527,8 @@
     state.currentTtsWord = displayWord || "";
     const tts = (state.showTts && displayWord)
       ? '<span class="ht-tts" data-ht-owner="1" data-word="' + escapeHtml(displayWord) +
-        '" role="button" tabindex="0" title="点击朗读">' + TTS_ICON_SVG + "</span>"
+        '" role="button" tabindex="0" title="' + escapeHtml(tt("ttsPlay", "点击朗读")) +
+        '">' + TTS_ICON_SVG + "</span>"
       : "";
 
     const head = '<span class="ht-word">' + escapeHtml(displayWord) + "</span>";
@@ -525,7 +538,8 @@
     html += '<div class="ht-head">' + head + phon + tts + "</div>";
 
     if (res.inflected && res.matched && res.matched !== (res.display || res.word).toLowerCase()) {
-      html += '<div class="ht-inflect">原形：' + escapeHtml(res.matched) + "</div>";
+      html += '<div class="ht-inflect">' + escapeHtml(tt("inflectRoot", "原形：")) +
+        escapeHtml(res.matched) + "</div>";
     }
 
     const groups = res.groups || [];
@@ -541,18 +555,18 @@
       html += "</div>";
     } else {
       html += '<div class="ht-body"><div class="ht-row"><span class="ht-def">' +
-        escapeHtml(res.plain || "无释义") + "</span></div></div>";
+        escapeHtml(res.plain || tt("noDefinition", "无释义")) + "</span></div></div>";
     }
 
     const channelName = { google: "Google", mymemory: "MyMemory" }[res.channel] || "";
     let badge;
     if (res.source === "local") {
-      badge = res.tier === "extra" ? "本地词库 · 扩展"
-            : res.tier === "compound" ? "本地词库 · 组合"
-            : res.tier === "phrase" ? "本地词库 · 词组"
-            : "本地词库";
+      badge = res.tier === "extra" ? tt("badgeExtra", "本地词库 · 扩展")
+            : res.tier === "compound" ? tt("badgeCompound", "本地词库 · 组合")
+            : res.tier === "phrase" ? tt("badgePhrase", "本地词库 · 词组")
+            : tt("badgeLocal", "本地词库");
     } else {
-      badge = "在线翻译" + (channelName ? " · " + channelName : "");
+      badge = tt("badgeOnline", "在线翻译") + (channelName ? " · " + channelName : "");
     }
     html += '<div class="ht-foot"><span class="ht-badge ht-badge-' + res.source + '">' +
       badge + "</span></div>";
@@ -575,7 +589,7 @@
     // 标题行：显示"选段翻译"
     html += '<div class="ht-head ht-head-selection">';
     html += '<span class="ht-word">' + escapeHtml(displayWord) + '</span>';
-    html += '<span class="ht-tag">选段</span>';
+    html += '<span class="ht-tag">' + escapeHtml(tt("tagSelection", "选段")) + '</span>';
     html += "</div>";
 
     const groups = res.groups || [];
@@ -591,11 +605,12 @@
       html += "</div>";
     } else {
       html += '<div class="ht-body"><div class="ht-row ht-row-selection"><span class="ht-def">' +
-        escapeHtml(res.plain || "无译文") + "</span></div></div>";
+        escapeHtml(res.plain || tt("noTranslation", "无译文")) + "</span></div></div>";
     }
 
     const channelName = { google: "Google", mymemory: "MyMemory" }[res.channel] || "";
-    html += '<div class="ht-foot"><span class="ht-badge ht-badge-online">在线翻译' +
+    html += '<div class="ht-foot"><span class="ht-badge ht-badge-online">' +
+      escapeHtml(tt("badgeOnline", "在线翻译")) +
       (channelName ? " · " + channelName : "") + "</span></div>";
 
     el.innerHTML = html;
@@ -723,7 +738,7 @@
     if (!state.onlineFallback) {
       renderResult({
         word: rawWord, display: rawWord, groups: [],
-        plain: "本地词库未收录（在线兜底已关闭）", source: "local"
+        plain: tt("offlineOnly", "本地词库未收录（在线兜底已关闭）"), source: "local"
       });
       showBubble();
       return;
@@ -750,7 +765,7 @@
   function requestOnline(rawWord, seq, isRetry, cacheKey) {
     const loadingTimer = setTimeout(() => {
       if (seq !== state.reqSeq) return;
-      renderLoading(rawWord, isRetry ? "网络较慢，重试中…" : undefined);
+      renderLoading(rawWord, isRetry ? tt("retrySlow", "网络较慢，重试中…") : undefined);
       showBubble();
     }, 180);
 
@@ -763,7 +778,7 @@
           clearTimeout(loadingTimer);
           if (seq !== state.reqSeq) return;
           if (chrome.runtime.lastError) {
-            renderError(rawWord, "翻译失败：扩展上下文失效，请刷新页面");
+            renderError(rawWord, tt("errContext", "翻译失败：扩展上下文失效，请刷新页面"));
             return;
           }
           if (!resp || !resp.ok) {
@@ -772,7 +787,7 @@
               requestOnline(rawWord, seq, true, cacheKey);
               return;
             }
-            renderError(rawWord, (resp && resp.error) || "在线翻译失败");
+            renderError(rawWord, (resp && resp.error) || tt("errOnline", "在线翻译失败"));
             return;
           }
           const res = {
@@ -793,7 +808,7 @@
       );
     } catch (err) {
       clearTimeout(loadingTimer);
-      renderError(rawWord, "扩展已更新，请刷新页面（F5）后使用");
+      renderError(rawWord, tt("errReload", "扩展已更新，请刷新页面（F5）后使用"));
     }
   }
 
@@ -1075,7 +1090,7 @@
       if (!state.onlineFallback) {
         renderResult({
           word: cleaned, display: cleaned, groups: [],
-          plain: "划词翻译需开启在线兜底", source: "local"
+          plain: tt("selNeedsOnline", "划词翻译需开启在线兜底"), source: "local"
         });
         showBubble();
         return;
@@ -1095,7 +1110,7 @@
         if (token === state.selectionSeq) state.selectionPending = false;
       }, 15000);
 
-      renderLoading(cleaned, "查询中…");
+      renderLoading(cleaned, tt("loading", "查询中…"));
       showBubble();
 
       // 构造带上下文的消息：selection 是用户选中的原文，fullText 是完整段落/句子
@@ -1222,7 +1237,7 @@
   function requestOnlineWithContext(msgPayload, cacheKey, seq, token) {
     const loadingTimer = setTimeout(() => {
       if (token !== state.selectionSeq) return;
-      renderLoading(msgPayload.selection, "查询中…");
+      renderLoading(msgPayload.selection, tt("loading", "查询中…"));
       showBubble();
     }, 150);
 
@@ -1234,7 +1249,7 @@
         if (token !== state.selectionSeq) return;
         endSelection(token);
         if (chrome.runtime.lastError) {
-          renderError(msgPayload.selection, "翻译失败：扩展上下文失效，请刷新页面");
+          renderError(msgPayload.selection, tt("errContext", "翻译失败：扩展上下文失效，请刷新页面"));
           return;
         }
         if (!resp || !resp.ok) {
@@ -1251,9 +1266,9 @@
           // groups 的第一个元素放选段译文（高亮），后面放完整上下文译文（弱色）
           groups: resp.selectionTranslated
             ? [
-                { pos: "选段译文", text: resp.selectionTranslated, isSelection: true },
+                { pos: tt("selTranslated", "选段译文"), text: resp.selectionTranslated, isSelection: true },
                 ...(resp.fullTranslated && resp.fullTranslated !== resp.selectionTranslated
-                  ? [{ pos: "完整译文", text: resp.fullTranslated, isContext: true }]
+                  ? [{ pos: tt("fullTranslated", "完整译文"), text: resp.fullTranslated, isContext: true }]
                   : [])
               ]
             : [{ pos: "", text: resp.plain || "", isSelection: true }],
@@ -1271,7 +1286,7 @@
     } catch (err) {
       clearTimeout(loadingTimer);
       endSelection(token);
-      renderError(msgPayload.selection, "扩展已更新，请刷新页面（F5）后使用");
+      renderError(msgPayload.selection, tt("errReload", "扩展已更新，请刷新页面（F5）后使用"));
     }
   }
 
@@ -1393,7 +1408,7 @@
     const el = document.createElement("div");
     el.className = "ht-ball";
     el.setAttribute("data-ht-owner", "1");
-    el.title = "悬译：点击开启/关闭，可拖动调整位置（Alt+Shift+T）";
+    el.title = tt("ballTitle", "悬译：点击开启/关闭，可拖动调整位置（Alt+Shift+T）");
     el.addEventListener("click", ev => {
       ev.preventDefault();
       ev.stopPropagation();
@@ -1417,7 +1432,7 @@
     if (!state.ball) return;
     state.ball.classList.toggle("ht-ball-on", state.enabled);
     state.ball.classList.toggle("ht-ball-off", !state.enabled);
-    state.ball.textContent = state.enabled ? "译" : "×";
+    state.ball.textContent = state.enabled ? tt("ballOn", "译") : tt("ballOff", "×");
   }
 
   function setEnabled(v, persist) {

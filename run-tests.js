@@ -57,6 +57,8 @@ if (jsdomRoot) {
 // ---------- 套件清单（从底层到上层，便于定位）----------
 const SUITES = [
   { file: "test-manifest.js",   name: "清单一致性", needsJsdom: false },
+  { file: "test-i18n.js",       name: "国际化",     needsJsdom: false },
+  { file: "test-compliance.js", name: "合规材料",   needsJsdom: false },
   { file: "test-verify.js",     name: "词库与还原", needsJsdom: false },
   { file: "test-extra.js",      name: "扩展词库",   needsJsdom: false },
   { file: "test-background.js", name: "后台查词",   needsJsdom: false },

@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 端到端与开关链路两个套件依赖 jsdom；run-tests.js 会自动把
+      # 仓库根的 node_modules 注入 NODE_PATH，因此装在这里即可被找到。
+      - name: Install test dependency
+        run: npm install --no-save jsdom
+
+      - name: Run all suites
+        run: node run-tests.js

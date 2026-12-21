@@ -1,0 +1,285 @@
+{
+  "extName": {
+    "message": "XuanYi — Hover Dictionary",
+    "description": "Extension name shown in the store and toolbar"
+  },
+  "extDesc": {
+    "message": "Hover any English word or phrase to see its Chinese definition instantly. Selecting text translates it with sentence-level context. 134k offline entries bundled; online fallback is optional.",
+    "description": "Extension description shown in the store"
+  },
+  "cmdToggle": {
+    "message": "Turn hover translation on or off",
+    "description": "Keyboard shortcut description"
+  },
+  "headerSub": {
+    "message": "Hover an English word to see its definition instantly"
+  },
+  "masterTitle": {
+    "message": "Master switch"
+  },
+  "onlineLabel": {
+    "message": "Online fallback"
+  },
+  "onlineHint": {
+    "message": "Looks up online when a word is not in the offline dictionary. Turn it off to stay fully offline — no requests are sent."
+  },
+  "phoneticLabel": {
+    "message": "Show phonetics"
+  },
+  "phoneticHint": {
+    "message": "Offline entries include phonetics; online results do not yet."
+  },
+  "ttsLabel": {
+    "message": "Show pronunciation button"
+  },
+  "ttsHint": {
+    "message": "Adds a speaker icon to the bubble, using the browser's built-in TTS engine."
+  },
+  "selectionLabel": {
+    "message": "Enable selection lookup"
+  },
+  "selectionHint": {
+    "message": "Double-click a word or select text to look it up. Selection lookup ignores the site blocklist."
+  },
+  "ballLabel": {
+    "message": "Show floating ball"
+  },
+  "ballHint": {
+    "message": "Shows a quick toggle in the bottom-right corner of the page."
+  },
+  "delayLabel": {
+    "message": "Hover delay"
+  },
+  "delayHint": {
+    "message": "How long to hover before the bubble appears. Too short causes accidental lookups."
+  },
+  "dictLabel": {
+    "message": "Offline dictionary"
+  },
+  "dictHint": {
+    "message": "Bundled words and phrases, matched offline with no latency."
+  },
+  "siteLabel": {
+    "message": "Disable on this site"
+  },
+  "siteHintIdle": {
+    "message": "Stop showing automatic definitions on this site."
+  },
+  "siteHintDisabled": {
+    "message": "Disabled on this site ($HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteHintNoHost": {
+    "message": "Cannot read the current tab's domain."
+  },
+  "siteBtnDisable": {
+    "message": "Disable"
+  },
+  "siteBtnDisabled": {
+    "message": "Disabled"
+  },
+  "sitesHeader": {
+    "message": "Disabled sites ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteRemove": {
+    "message": "Remove"
+  },
+  "wordsTitle": {
+    "message": "Word book"
+  },
+  "wordsRefresh": {
+    "message": "Refresh"
+  },
+  "wordsExport": {
+    "message": "Export"
+  },
+  "wordsClear": {
+    "message": "Clear"
+  },
+  "wordsHint": {
+    "message": "Words are saved locally when looked up. Nothing is uploaded."
+  },
+  "wordsEmpty": {
+    "message": "No words yet"
+  },
+  "wordsFailed": {
+    "message": "Failed to load"
+  },
+  "wordsDelete": {
+    "message": "Delete"
+  },
+  "footerHint": {
+    "message": "Shortcut <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> to toggle · Right-click menu also works · Press <kbd>Esc</kbd> to close the bubble"
+  },
+  "statusSaveFailed": {
+    "message": "Save failed: "
+  },
+  "statusReadFailed": {
+    "message": "Failed to load settings: "
+  },
+  "statusExported": {
+    "message": "Exported $COUNT$ words",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusExportEmpty": {
+    "message": "Your word book is empty"
+  },
+  "statusExportFailed": {
+    "message": "Export failed: "
+  },
+  "statusClearEmpty": {
+    "message": "Word book is already empty"
+  },
+  "confirmClear": {
+    "message": "Clear all $COUNT$ saved words? This cannot be undone.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusClearDone": {
+    "message": "Word book cleared"
+  },
+  "statusClearFailed": {
+    "message": "Failed to clear"
+  },
+  "statusDeleteFailed": {
+    "message": "Failed to delete"
+  },
+  "dictNotLoaded": {
+    "message": "Not loaded"
+  },
+  "dictCountValue": {
+    "message": "$COUNT$ entries",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartCore": {
+    "message": "Core words: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartExtra": {
+    "message": "Extended words: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictPartPhrase": {
+    "message": "Phrases: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "dictCountNote": {
+    "message": "held once by the background worker; memory does not grow with tabs"
+  },
+  "dictCountFallbackTitle": {
+    "message": "Dictionary not ready yet — reload the extension and try again"
+  },
+  "csvHeader": {
+    "message": "Word,Phonetic,Definition,Source,Time"
+  },
+  "csvFileName": {
+    "message": "word-book.csv"
+  },
+  "loading": {
+    "message": "Looking up…"
+  },
+  "ttsPlay": {
+    "message": "Click to pronounce"
+  },
+  "inflectRoot": {
+    "message": "Root: "
+  },
+  "noDefinition": {
+    "message": "No definition"
+  },
+  "badgeLocal": {
+    "message": "Offline"
+  },
+  "badgeExtra": {
+    "message": "Offline · Extended"
+  },
+  "badgeCompound": {
+    "message": "Offline · Compound"
+  },
+  "badgePhrase": {
+    "message": "Offline · Phrase"
+  },
+  "badgeOnline": {
+    "message": "Online"
+  },
+  "tagSelection": {
+    "message": "Selection"
+  },
+  "noTranslation": {
+    "message": "No translation"
+  },
+  "offlineOnly": {
+    "message": "Not in the offline dictionary (online fallback is off)"
+  },
+  "retrySlow": {
+    "message": "Slow network, retrying…"
+  },
+  "errContext": {
+    "message": "Translation failed: extension context invalidated. Please reload the page."
+  },
+  "errOnline": {
+    "message": "Online translation failed"
+  },
+  "errReload": {
+    "message": "Extension updated. Please reload the page (F5)."
+  },
+  "selNeedsOnline": {
+    "message": "Selection translation requires online fallback"
+  },
+  "selTranslated": {
+    "message": "Selection"
+  },
+  "fullTranslated": {
+    "message": "Full context"
+  },
+  "ballTitle": {
+    "message": "XuanYi: click to toggle, drag to move (Alt+Shift+T)"
+  },
+  "ballOn": {
+    "message": "T"
+  },
+  "ballOff": {
+    "message": "×"
+  },
+  "privacyLink": {
+    "message": "Privacy"
+  },
+  "termsLink": {
+    "message": "Terms"
+  },
+  "aboutLicenses": {
+    "message": "Dictionary data: ECDICT (MIT License)"
+  }
+}

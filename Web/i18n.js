@@ -190,6 +190,9 @@
     /* ---- 首页：页脚 ---- */
     "产品": "Product",
     "资源": "Resources",
+    "法律": "Legal",
+    "隐私政策": "Privacy Policy",
+    "使用条款": "Terms of Use",
     "版本": "Version",
     "安装": "Install",
     "ECDICT 词库": "ECDICT Dictionary",

@@ -130,6 +130,10 @@
     border-radius: 3px;
     line-height: 15px;
   }
+  .ft-links { border-top: none; padding-top: 0; }
+  .ft-links a { color: #4a8cff; text-decoration: none; }
+  .ft-links a:hover { text-decoration: underline; }
+  .ft-license { display: block; margin-top: 4px; color: #a8afb9; font-size: 10.5px; }
   .status {
     margin: 0 16px 10px;
     padding: 7px 10px;
@@ -307,10 +311,10 @@
 <body>
   <div class="hd">
     <div>
-      <h1>悬译 XuanYi</h1>
-      <div class="sub">鼠标悬停英文单词，即时显示中文释义</div>
+      <h1 data-i18n="extName"></h1>
+      <div class="sub" data-i18n="headerSub"></div>
     </div>
-    <div class="sw on" id="master" title="总开关"></div>
+    <div class="sw on" id="master" data-i18n-title="masterTitle"></div>
   </div>
 
   <div class="status info" id="status"></div>
@@ -318,48 +322,48 @@
   <div class="body">
     <div class="row">
       <div class="txt">
-        <div class="label">在线兜底翻译</div>
-        <div class="hint">本地词库未收录时联网查询。关闭后完全离线，不发出任何请求。</div>
+        <div class="label" data-i18n="onlineLabel"></div>
+        <div class="hint" data-i18n="onlineHint"></div>
       </div>
       <div class="tsw on" id="online"></div>
     </div>
 
     <div class="row">
       <div class="txt">
-        <div class="label">显示音标</div>
-        <div class="hint">本地扩展词库自带音标；在线结果暂不含音标。</div>
+        <div class="label" data-i18n="phoneticLabel"></div>
+        <div class="hint" data-i18n="phoneticHint"></div>
       </div>
       <div class="tsw on" id="phonetic"></div>
     </div>
 
     <div class="row">
       <div class="txt">
-        <div class="label">显示发音按钮</div>
-        <div class="hint">气泡单词旁显示小喇叭，点击朗读（使用浏览器内置 TTS 引擎）。</div>
+        <div class="label" data-i18n="ttsLabel"></div>
+        <div class="hint" data-i18n="ttsHint"></div>
       </div>
       <div class="tsw on" id="tts"></div>
     </div>
 
     <div class="row">
       <div class="txt">
-        <div class="label">启用划词查询</div>
-        <div class="hint">双击单词或拖选文本时自动查询并显示释义（划词位置不受站点黑名单限制）。</div>
+        <div class="label" data-i18n="selectionLabel"></div>
+        <div class="hint" data-i18n="selectionHint"></div>
       </div>
       <div class="tsw on" id="selection"></div>
     </div>
 
     <div class="row">
       <div class="txt">
-        <div class="label">显示悬浮球</div>
-        <div class="hint">页面右下角显示快捷开关按钮。</div>
+        <div class="label" data-i18n="ballLabel"></div>
+        <div class="hint" data-i18n="ballHint"></div>
       </div>
       <div class="tsw on" id="ball"></div>
     </div>
 
     <div class="row">
       <div class="txt">
-        <div class="label">触发延迟</div>
-        <div class="hint">悬停多久后弹出释义，过短容易误触发。</div>
+        <div class="label" data-i18n="delayLabel"></div>
+        <div class="hint" data-i18n="delayHint"></div>
       </div>
       <div class="range-wrap">
         <input type="range" id="delay" min="80" max="900" step="20" value="320">
@@ -369,18 +373,18 @@
 
     <div class="row">
       <div class="txt">
-        <div class="label">本地词库规模</div>
-        <div class="hint">内置常用单词与词组，离线零延迟命中。</div>
+        <div class="label" data-i18n="dictLabel"></div>
+        <div class="hint" data-i18n="dictHint"></div>
       </div>
       <span id="dictCount" style="font-size:12px;color:#4a8cff;font-weight:600;">—</span>
     </div>
 
     <div class="row">
       <div class="txt">
-        <div class="label">在此站点停用</div>
-        <div class="hint" id="disableSiteHint">当前站点不再自动弹释义。</div>
+        <div class="label" data-i18n="siteLabel"></div>
+        <div class="hint" id="disableSiteHint" data-i18n="siteHintIdle"></div>
       </div>
-      <button class="btn" id="disableSiteBtn">停用</button>
+      <button class="btn" id="disableSiteBtn" data-i18n="siteBtnDisable"></button>
     </div>
   </div>
 
@@ -390,22 +394,20 @@
   <!-- 生词本（v1.5.0）：查词命中后由后台落到 storage.local.ht_history -->
   <div class="words-panel">
     <div class="words-hd">
-      <span class="words-title">生词本</span>
+      <span class="words-title" data-i18n="wordsTitle"></span>
       <span class="words-count" id="wordsCount">—</span>
       <span class="words-actions">
-        <button class="mini-btn" id="refreshWordsBtn" title="刷新">刷新</button>
-        <button class="mini-btn" id="exportWordsBtn" title="导出 CSV 文件">导出</button>
-        <button class="mini-btn danger" id="clearWordsBtn" title="清空全部">清空</button>
+        <button class="mini-btn" id="refreshWordsBtn" data-i18n-title="wordsRefresh" data-i18n="wordsRefresh"></button>
+        <button class="mini-btn" id="exportWordsBtn" data-i18n-title="wordsExport" data-i18n="wordsExport"></button>
+        <button class="mini-btn danger" id="clearWordsBtn" data-i18n-title="wordsClear" data-i18n="wordsClear"></button>
       </span>
     </div>
-    <div class="words-hint" id="wordsHint">查词命中后自动收录，仅本地存储，不上传任何服务器。</div>
+    <div class="words-hint" id="wordsHint" data-i18n="wordsHint"></div>
     <div class="word-list" id="wordList"></div>
   </div>
 
-  <div class="ft">
-    快捷键 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> 开关取词 ·
-    右键菜单也可切换 · 按 <kbd>Esc</kbd> 关闭当前气泡
-  </div>
+  <div class="ft" id="footer"></div>
+  <div class="ft ft-links" id="footerLinks"></div>
 
   <!-- 注意：popup 不再引入 dict.js / dict-extra.js / dict-phrase.js。
        v1.2.0 起词库由 service worker 统一持有（避免每个上下文各存一份 6.2 MB），
