@@ -48,6 +48,10 @@
   const MIN_FRAME_W = 200;
   const MIN_FRAME_H = 120;
 
+  // 双击区间选段：1.5 秒内两次双击、且两次位置有明显位移，才组合成一次选区。
+  const DBL_EXTEND_WINDOW = 1500;
+  const DBL_MIN_DISTANCE = 8;
+
   // ---------- 状态 ----------
   const state = {
     enabled: true,          // 总开关
@@ -67,7 +71,14 @@
     currentWord: null,      // 当前正在展示的词
     currentTtsWord: "",     // 当前气泡的发音目标词（供 speakWord 使用）
     lastSelectionKey: "",   // 最近查过的选区文本（去重，避免双击后 mouseup 二次查询）
+    dblAnchor: null,        // 双击区间选段的锚点 {node, offset, x, y, time}
     reqSeq: 0,              // 请求序号，用于丢弃过期响应
+    // 选段翻译的独立令牌与进行中标记。
+    // 悬停与选段共用 reqSeq 会互相踩踏：松手后悬停取词自增 reqSeq，稍后返回的
+    // 选段译文就被当成过期响应丢弃，用户看到的是单词释义而不是整段译文。
+    selectionSeq: 0,
+    selectionPending: false,
+    selectionTimer: null,   // 选段请求兜底计时器（防止异常时长期压制悬停）
     cache: new Map(),       // 运行时缓存 word -> result
     dictInfo: null,         // 后台词库信息（用于调试与 popup 回退展示）
     mouseX: 0,
@@ -822,6 +833,12 @@
     const under = document.elementFromPoint ? document.elementFromPoint(x, y) : null;
     if (under && under.closest && under.closest("[data-ht-owner]")) return;
 
+    // 选段翻译进行中：暂停悬停取词。
+    // 否则拖选后松手停在某个词上（或移到段落外的空白处，caretRangeFromPoint
+    // 仍会映射到最近文本），320ms 后就会触发一次单词查询，把稍后返回的
+    // 整段译文顶掉。这里连"无词则收起气泡"也一并跳过，保住加载态。
+    if (state.selectionPending) return;
+
     const hit = wordAtPoint(x, y);
     if (!hit) {
       // 悬停在图片/空白/非文本区域 → 收起气泡
@@ -852,9 +869,22 @@
     if (!e.relatedTarget) scheduleHide(120);
   }
 
-  function onScroll() { hideBubble(); }
+  function onScroll() {
+    // 滚动后旧坐标失效，双击锚点不再可信，直接丢弃
+    state.dblAnchor = null;
+    hideBubble();
+  }
   function onKeyDown(e) {
-    if (e.key === "Escape") hideBubble();
+    if (e.key === "Escape") {
+      // Esc 视为放弃当前选段请求：作废令牌并解除悬停压制，
+      // 否则用户按下 Esc 后仍会有一段时间悬停无响应。
+      state.selectionSeq++;
+      state.selectionPending = false;
+      state.dblAnchor = null;
+      clearTimeout(state.selectionTimer);
+      state.selectionTimer = null;
+      hideBubble();
+    }
   }
 
   // ---------- 划词 / 双击查询（v1.5.0） ----------
@@ -1055,6 +1085,16 @@
       const cached = cacheGet(key);
       if (cached) { renderResult(cached); showBubble(); return; }
 
+      // 选段翻译是用户主动行为，优先级高于悬停：用独立令牌认领这次请求，
+      // 并在等待期间置 selectionPending 暂停悬停取词（见 attemptTranslate）。
+      // 15s 兜底：任何异常都不该让悬停被永久压制。
+      const token = ++state.selectionSeq;
+      state.selectionPending = true;
+      clearTimeout(state.selectionTimer);
+      state.selectionTimer = setTimeout(() => {
+        if (token === state.selectionSeq) state.selectionPending = false;
+      }, 15000);
+
       renderLoading(cleaned, "查询中…");
       showBubble();
 
@@ -1069,8 +1109,104 @@
         extended: false
       };
 
-      requestOnlineWithContext(msgPayload, key, ++state.reqSeq);
+      requestOnlineWithContext(msgPayload, key, ++state.reqSeq, token);
     }
+  }
+
+  /** 结束一次选段请求：只有令牌仍然有效时才解除悬停压制。 */
+  function endSelection(token) {
+    if (token !== state.selectionSeq) return;
+    state.selectionPending = false;
+    clearTimeout(state.selectionTimer);
+    state.selectionTimer = null;
+  }
+
+  // ---------- 双击区间选段（双击段首 → 双击段尾） ----------
+  //
+  // 浏览器只原生支持「Shift + 双击」扩选；不带修饰键的第二次双击会把选区
+  // 换成那个词。这里补一个手势：第一次双击记录锚点，1.5 秒内在别处再次双击，
+  // 就把两次之间扩成选区并直接按选段翻译。拖拽选段、Shift+双击 均走原生路径，
+  // 与此手势互不影响。
+
+  /** 取坐标处的文本光标位置；拿不到文本节点就返回 null。 */
+  function caretPointFromEvent(e) {
+    let range = null;
+    if (document.caretRangeFromPoint) {
+      range = document.caretRangeFromPoint(e.clientX, e.clientY);
+    } else if (document.caretPositionFromPoint) {
+      const pos = document.caretPositionFromPoint(e.clientX, e.clientY);
+      if (pos) range = { startContainer: pos.offsetNode, startOffset: pos.offset };
+    }
+    if (!range || !range.startContainer || range.startContainer.nodeType !== Node.TEXT_NODE) return null;
+    return { node: range.startContainer, offset: range.startOffset };
+  }
+
+  /** 两次双击是否构成「区间选段」手势（原地重复双击不算）。 */
+  function isRangeDblClick(anchor, now, x, y) {
+    if (!anchor) return false;
+    if (now - anchor.time > DBL_EXTEND_WINDOW) return false;
+    return Math.abs(x - anchor.x) > DBL_MIN_DISTANCE || Math.abs(y - anchor.y) > DBL_MIN_DISTANCE;
+  }
+
+  /**
+   * 把两个光标点扩成选区。
+   * 两端各按词边界向外扩一格，因此「双击段首第一个词 + 双击段尾最后一个词」
+   * 恰好覆盖整段，而不是漏掉首尾半个单词。
+   */
+  function selectBetween(anchor, cur) {
+    if (!anchor || !cur || !anchor.node || !cur.node) return false;
+    let a = anchor, b = cur;
+    try {
+      if (anchor.node === cur.node) {
+        if (anchor.offset > cur.offset) { a = cur; b = anchor; }
+      } else if (anchor.node.compareDocumentPosition(cur.node) & Node.DOCUMENT_POSITION_PRECEDING) {
+        a = cur; b = anchor;
+      }
+
+      const at = a.node.nodeValue || "";
+      const bt = b.node.nodeValue || "";
+      let start = a.offset;
+      let end = b.offset;
+      while (start > 0 && isWordChar(at[start - 1])) start--;
+      while (end < bt.length && isWordChar(bt[end])) end++;
+
+      const range = document.createRange();
+      range.setStart(a.node, start);
+      range.setEnd(b.node, end);
+
+      const sel = window.getSelection();
+      if (!sel) return false;
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function onDblClick(e) {
+    if (!state.enabled || !state.enableSelection || state.frameHidden) return;
+    // Shift+双击 走浏览器原生扩选，这里不介入，避免覆盖原生选区
+    if (e.shiftKey) { state.dblAnchor = null; return; }
+    const t = e.target;
+    if (t && t.closest && t.closest("[data-ht-owner]")) return;
+
+    const now = Date.now();
+    const caret = caretPointFromEvent(e);
+    if (!caret) { state.dblAnchor = null; return; }
+
+    if (!isRangeDblClick(state.dblAnchor, now, e.clientX, e.clientY)) {
+      // 第一次双击：只记锚点，仍按原逻辑查询双击选中的那个词
+      state.dblAnchor = { node: caret.node, offset: caret.offset, x: e.clientX, y: e.clientY, time: now };
+      return;
+    }
+
+    const anchor = state.dblAnchor;
+    state.dblAnchor = null;
+    if (!selectBetween(anchor, caret)) return;
+    // 选区已替换为区间文本：立即按选段处理。紧随其后的 mouseup 去抖回调
+    // 会因 lastSelectionKey 相同而自动跳过，不会重复请求。
+    setTimeout(querySelection, 0);
   }
 
   /**
@@ -1078,10 +1214,14 @@
    *
    * 后台收到消息后会把 word（句子/段落）发给 Google，返回整段译文。
    * 我们再从中定位 selection 对应的译文片段，同时也展示完整上下文译文。
+   *
+   * @param {number} seq   reqSeq 快照，仅用于兜底重试通道
+   * @param {number} token 选段令牌（state.selectionSeq 快照）：悬停请求会自增
+   *   reqSeq，若用 reqSeq 判活会把正常返回的整段译文当成过期结果丢掉
    */
-  function requestOnlineWithContext(msgPayload, cacheKey, seq) {
+  function requestOnlineWithContext(msgPayload, cacheKey, seq, token) {
     const loadingTimer = setTimeout(() => {
-      if (seq !== state.reqSeq) return;
+      if (token !== state.selectionSeq) return;
       renderLoading(msgPayload.selection, "查询中…");
       showBubble();
     }, 150);
@@ -1089,14 +1229,18 @@
     try {
       chrome.runtime.sendMessage(msgPayload, resp => {
         clearTimeout(loadingTimer);
-        if (seq !== state.reqSeq) return;
+        // 用选段令牌判活，不能用 reqSeq：悬停请求会自增 reqSeq，
+        // 那会把这里正常返回的整段译文误判为过期响应。
+        if (token !== state.selectionSeq) return;
+        endSelection(token);
         if (chrome.runtime.lastError) {
           renderError(msgPayload.selection, "翻译失败：扩展上下文失效，请刷新页面");
           return;
         }
         if (!resp || !resp.ok) {
-          // 失败时用原始选段重试（不带 context 参数）
-          requestOnline(msgPayload.selection, seq, true, cacheKey);
+          // 失败时用原始选段重试（不带 context 参数）；此时已解除悬停压制，
+          // 用最新的 reqSeq 发起，避免重试结果又被判为过期。
+          requestOnline(msgPayload.selection, ++state.reqSeq, true, cacheKey);
           return;
         }
         // 构造渲染结果：包含完整译文 + 选段译文
@@ -1126,6 +1270,7 @@
       });
     } catch (err) {
       clearTimeout(loadingTimer);
+      endSelection(token);
       renderError(msgPayload.selection, "扩展已更新，请刷新页面（F5）后使用");
     }
   }
@@ -1436,6 +1581,7 @@
 
     document.addEventListener("mousemove", onMouseMove, { passive: true, capture: true });
     document.addEventListener("mouseup", onMouseUp, true);
+    document.addEventListener("dblclick", onDblClick, true);
     document.addEventListener("mouseout", onMouseOutWindow, true);
     document.addEventListener("scroll", onScroll, true);
     document.addEventListener("keydown", onKeyDown, true);
