@@ -14,11 +14,51 @@ const path = require('path');
 const DATA_DIR = path.join(__dirname, 'data');
 const VISITS_FILE = path.join(DATA_DIR, 'visits.jsonl');
 
+// 访客记录保留期（天）。超过保留期的记录会在启动时与每日首次写入时清理，
+// 避免统计日志无限增长；隐私政策中承诺的期限必须与此一致。
+const RETENTION_DAYS = 180;
+const DAY_MS = 86400000;
+
 /** @type {Array<object>} 内存中的全部访问记录，按 ts 升序 */
 let records = [];
 
+/** 每日最多清理一次，避免每次埋点都重写文件 */
+let lastPruneAt = 0;
+
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+/**
+ * 纯函数：按保留期过滤记录（便于单元测试，不触碰文件系统）。
+ * @param {Array<object>} list
+ * @param {number} now 当前毫秒时间戳
+ * @param {number} [days] 保留天数
+ */
+function pruneRecords(list, now, days) {
+  const keepDays = typeof days === 'number' ? days : RETENTION_DAYS;
+  const cutoff = now - keepDays * DAY_MS;
+  return (list || []).filter(r => r && typeof r.ts === 'number' && r.ts >= cutoff);
+}
+
+/** 清理过期记录；有删除时重写 JSONL 文件 */
+function pruneOld(now) {
+  const ts = typeof now === 'number' ? now : Date.now();
+  const before = records.length;
+  const kept = pruneRecords(records, ts);
+  const removed = before - kept.length;
+  if (!removed) return { removed: 0 };
+  records = kept;
+  try {
+    // JSONL 无法原地删除，这里整体重写；个人站点数据量小，代价可接受
+    const tmp = VISITS_FILE + '.tmp';
+    fs.writeFileSync(tmp, kept.map(r => JSON.stringify(r)).join('\n') +
+      (kept.length ? '\n' : ''));
+    fs.renameSync(tmp, VISITS_FILE);
+  } catch (e) {
+    console.error('[store] prune rewrite failed:', e.message);
+  }
+  return { removed };
 }
 
 /** 启动时加载历史记录（损坏行跳过，不影响其余数据） */
@@ -40,6 +80,9 @@ function load() {
     }
   }
   records.sort((a, b) => a.ts - b.ts);
+  // 启动即按保留期清理一次，保证「日志不会无限增长」这件事立刻生效
+  pruneOld();
+  lastPruneAt = Date.now();
   return { loaded: records.length, skipped: bad };
 }
 
@@ -51,6 +94,11 @@ function add(rec) {
   } catch (e) {
     // 落盘失败不应让埋点接口崩溃，记录已在内存中
     console.error('[store] append failed:', e.message);
+  }
+  // 每日首次写入时顺带清理，长跑进程也不会积累过期数据
+  if (Date.now() - lastPruneAt > DAY_MS) {
+    lastPruneAt = Date.now();
+    pruneOld();
   }
   return rec;
 }
@@ -228,4 +276,8 @@ function queryVisits(opt = {}) {
   return { page, pageSize, total, totalPages, list: rows };
 }
 
-module.exports = { load, add, count, stats, queryVisits, VISITS_FILE };
+module.exports = {
+  load, add, count, stats, queryVisits, VISITS_FILE,
+  // 供测试使用的纯函数与常量
+  pruneRecords, RETENTION_DAYS
+};

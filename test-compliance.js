@@ -57,7 +57,16 @@ t("扩展面板提供使用条款入口", /terms\.html/.test(popupJs));
 t("扩展面板展示词典许可", /ECDICT/.test(popupJs));
 t("隐私政策页可回链使用条款", /href="\/terms\.html"/.test(privacy));
 
-// --- 5. 扩展页面不加载远程代码（MV3 要求）---
+// --- 5. 商店提交材料 ---
+console.log("\n[商店材料]");
+const submit = read("STORE-SUBMISSION.md");
+t("STORE-SUBMISSION.md 存在", submit.length > 0);
+t("包含单一用途说明", /单一用途|Single purpose/.test(submit));
+t("包含权限理由", /权限理由|Permission justification/.test(submit));
+t("包含隐私政策 URL", /translate\.hnyingyou\.cn\/privacy\.html/.test(submit));
+t("数据使用表单声明了 Website content", /Website content/.test(submit));
+
+// --- 6. 扩展页面不加载远程代码（MV3 要求）---
 console.log("\n[远程代码]");
 const popupHtml = read("popup.html");
 t("popup.html 未引入远程脚本", !/<script[^>]+src="https?:/i.test(popupHtml));
