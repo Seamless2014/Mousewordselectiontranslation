@@ -185,7 +185,7 @@ hover-translate/
 **推荐：一条命令跑全部**（自动定位 jsdom，无需手动设 `NODE_PATH`）
 
 ```bash
-node run-tests.js              # 全部套件（290 个用例）
+node run-tests.js              # 全部套件（712 个用例）
 node run-tests.js e2e switch   # 只跑名字含 e2e / switch 的套件
 ```
 
@@ -217,7 +217,7 @@ node --expose-gc bench-memory.js 20 5   # 20 标签页 × 5 iframe
 
 ### 真实浏览器验收（可选，需本机 Chromium）
 
-`run-tests.js` 的八个套件跑在 Node/jsdom 模拟环境里；`verify-browser.js` 则启动
+`run-tests.js` 的十五个套件跑在 Node/jsdom 模拟环境里；`verify-browser.js` 则启动
 **真实 Chromium**（`--load-extension` 加载本目录），验证三件模拟环境测不到的事：
 
 1. Service Worker 里 `importScripts` 真实装配 + 真实查词 + **真实词组分层裁决**（50 项断言）
@@ -378,6 +378,24 @@ v1.0.1 及之前用 `mouseover` 触发——但 `mouseover` 只在鼠标**跨过
 → `dict-phrase.js` → `dict-lookup.js`，最后一个是查词实现，依赖前三者）。内容脚本不加载词库。
 调整词库后需在 `chrome://extensions` **重新加载扩展**（后台会重新 importScripts），
 而**不必**刷新所有页面——这正是集中持有带来的额外好处。
+
+### 重新生成 EN→EN 离线词库
+
+```bash
+# 复用上面下载的 stardict.db；取 ECDICT 的英文 definition 字段
+python build-dict-en-en.py /tmp/ecdict/stardict.db --target 22000
+# → dict-en-en.json（约 2.8 MB，2.2 万条英文释义，MIT，见 THIRD-PARTY-NOTICES.md）
+```
+
+语言对由 `dict-pairs.js` 注册：`en_zh` 随扩展启动加载，`en_en` 在首次以英文为目标
+查词时才 `fetch`（MV3 不允许延迟 `importScripts`，故用 JSON + `JSON.parse`）。
+
+### 打上架包与商店截图
+
+```bash
+node pack-extension.js     # → dist/hover-translate-<version>.zip（白名单，只含运行时文件）
+node make-store-shots.js   # → demo-shots/store/*.png（1280×800 × 5 张）
+```
 
 ### 重新生成词组词库
 

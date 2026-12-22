@@ -219,6 +219,25 @@ check("content.css 悬浮球支持拖拽（touch-action + ht-ball-dragging）",
 check("无残留 HT_SET_ENABLED 消息类型", !/HT_SET_ENABLED/.test(contentSrc) &&
   !/HT_SET_ENABLED/.test(bgSrc));
 
+// ---- 上架包白名单（pack-extension.js）----
+// 商店包必须只含运行时文件；新增运行时文件却忘记加白名单时，会在这里失败，
+// 避免「本地能用、上传后 404」这类只在审核时暴露的问题。
+const packSrc = fs.readFileSync(path.join(DIR, "pack-extension.js"), "utf8");
+const packList = (packSrc.match(/const FILES = \[([\s\S]*?)\];/) || [])[1] || "";
+const packFiles = (packList.match(/"([^"]+)"/g) || []).map(s => s.replace(/"/g, ""));
+check("pack-extension.js 的白名单非空", packFiles.length >= 10, packFiles.join(","));
+check("上架包包含语言对注册表与查询模块",
+  packFiles.indexOf("dict-pairs.js") >= 0 && packFiles.indexOf("dict-lookup.js") >= 0);
+check("上架包包含 EN→EN 词库 JSON", packFiles.indexOf("dict-en-en.json") >= 0);
+check("上架包白名单里的文件全部存在",
+  packFiles.every(f => fs.existsSync(path.join(DIR, f))),
+  packFiles.filter(f => !fs.existsSync(path.join(DIR, f))).join(","));
+check("上架包不包含测试/文档/构建脚本",
+  !packFiles.some(f => /^(test-|verify-|build-|make-|run-tests|analyze-)/.test(f) || /\.md$/.test(f)));
+check("make-store-shots.js 生成 1280×800 截图到 demo-shots/store",
+  /const W = 1280, H = 800;/.test(fs.readFileSync(path.join(DIR, "make-store-shots.js"), "utf8")) &&
+  /demo-shots", "store"/.test(fs.readFileSync(path.join(DIR, "make-store-shots.js"), "utf8")));
+
 console.log(log.join("\n"));
 console.log("\n通过 " + pass + " / " + (pass + fail));
 console.log(fail === 0 ? "\n全部通过 ✓" : "\n存在失败项 ✗");

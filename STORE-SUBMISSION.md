@@ -1,7 +1,8 @@
 # Chrome Web Store 提交材料（可直接粘贴）
 
 > 用途：开发者后台需要填写的字段与理由，已按当前代码事实写好评测。**表单需你本人登录后台提交，我无法代填。**
-> 上传包：仓库根目录（排除 `demo-shots/`、`node_modules/`、`Web/server/data/`）。
+> 上传包：`node pack-extension.js` 生成 `dist/hover-translate-<version>.zip`（只含运行时文件，当前 1.7.0 / 4.0 MB）。
+> 商店截图：`node make-store-shots.js` 生成 `demo-shots/store/*.png`（1280×800 × 5 张）。
 > 隐私政策：https://translate.hnyingyou.cn/privacy.html
 > 使用条款：https://translate.hnyingyou.cn/terms.html
 > 支持邮箱：383352644@qq.com
@@ -14,7 +15,7 @@
 |---|---|
 | 名称（英文） | XuanYi — Hover Dictionary |
 | 名称（中文） | 悬译 XuanYi |
-| 简短说明（≤132 字符） | Hover any English word to see its Chinese definition instantly. 134k offline entries, optional online fallback, selection translation with context. |
+| 简短说明（≤132 字符） | Hover any word for an instant definition. 134k Chinese + 22k English entries work offline, in 10 interface languages. |
 | 分类 | Productivity（生产力工具） |
 | 语言 | English, 中文（简体） |
 | 官网 | https://translate.hnyingyou.cn/ |
@@ -22,12 +23,13 @@
 ### 详细说明（英文）
 
 ```
-XuanYi shows a definition the moment you hover an English word — no clicking, no copy-paste, no new tab.
+XuanYi shows a definition the moment you hover a word — no clicking, no copy-paste, no new tab.
 
-• Instant hover lookup — word or phrase, bubble disappears when you move away
-• 134,000+ offline entries — works with no network and no account
-• Phrase-aware — recognizes collocations instead of translating word by word
+• Instant hover lookup — word, phrase or compound, the bubble disappears when you move away
+• Works offline — 134,000 English→Chinese entries plus 22,000 English definitions, no account needed
+• Phrase-aware — recognizes collocations and hyphenated compounds instead of translating word by word
 • Selection translation with context — drag to select, or double-click the first and last word of a paragraph
+• 10 interface languages — Simplified/Traditional Chinese, English, French, Spanish, Russian, Japanese, Korean, Portuguese, Greek; definitions can target any of them
 • Word book — words you look up are saved locally; export to CSV
 • Privacy first — no ads, no tracking, no account; turn off online fallback to run fully offline
 
@@ -39,10 +41,11 @@ Online fallback (optional) sends only the text you are looking up to translation
 ```
 鼠标悬停在英文单词上，即时显示释义——不用点击、不用复制、不跳新标签页。
 
-• 悬停即译：单词与词组，移开自动消失
-• 13.4 万条离线词条：无需联网、无需账号
+• 悬停即译：单词、词组、连字复合词，移开自动消失
+• 离线可用：13.4 万条英汉词条 + 2.2 万条英文释义，无需账号
 • 词组识别：按搭配整体查询，而不是逐词硬译
 • 选段翻译：拖选，或双击段首与段尾即可整段翻译，并结合上下文
+• 10 种界面语言：简繁中文、英、法、西、俄、日、韩、葡、希腊；释义语言可独立选择
 • 生词本：查过的词自动收录，可导出 CSV
 • 隐私优先：无广告、无追踪、无需注册；关闭在线兜底后完全离线
 
@@ -100,29 +103,33 @@ Instantly show the meaning or translation of English words and text the user hov
 
 ---
 
-## 5. 截图与素材（建议 5 张，1280×800）
+## 5. 截图与素材（5 张，1280×800）
 
-| # | 场景 | 已有素材 |
+运行 `node make-store-shots.js` 重新生成（真机 Chromium + 当前代码 + 自建英文文章页，不依赖第三方版权内容）：
+
+| # | 文件 | 场景 |
 |---|---|---|
-| 1 | 英文文章上悬停单词，气泡显示音标+释义+Offline 角标 | `demo-shots/34-bubble-en.png` |
-| 2 | 悬停词组（如 object-oriented），显示拆词结果 | `demo-shots/13-mdn-phrase.png` |
-| 3 | 拖选整段，显示整段译文 | `demo-shots/26-re-on-word.png` |
-| 4 | 设置面板（英文），展示开关与生词本 | `demo-shots/33-popup-en.png` |
-| 5 | 关闭在线兜底后的离线状态 / 隐私说明 | 需补拍 |
+| 1 | `demo-shots/store/01-hover-definition.png` | 英文页面悬停 `efficiency`，英文释义 + 音标 + Offline 角标（EN→EN 离线词库） |
+| 2 | `demo-shots/store/02-hover-chinese.png` | 悬停 `manuscript`，中文释义 + 音标 + 本地词库角标 |
+| 3 | `demo-shots/store/03-hover-phrase.png` | 悬停词组 `piece of cake`，整体命中「小菜一碟」+ 词组角标 |
+| 4 | `demo-shots/store/04-popup-en.png` | 设置面板（英文）+ 文案排版 |
+| 5 | `demo-shots/store/05-popup-languages.png` | 设置面板（日语界面、日语释义）+ 10 种语言展示 |
 
-> 商店要求截图内不能出现他人版权内容；上述截图均来自自建页面或 MDN（CC-BY-SA，可标注来源）。
+> 5 张均为自建页面/扩展真实界面，无第三方版权内容；无需标注来源。
+> 视频非必填，若补充录制可复用同一脚本的取景页。
 
 ---
 
 ## 6. 提交前检查清单
 
-- [x] `manifest.json` 含 `default_locale: en`，`_locales` 完整（`test-i18n.js` 17 项）
-- [x] 隐私政策、使用条款可访问（`test-compliance.js` 24 项）
-- [x] 第三方许可署名（`THIRD-PARTY-NOTICES.md`）
+- [x] `manifest.json` 含 `default_locale: en`，`_locales` 完整（10 种语言，`test-i18n.js` 45 项）
+- [x] 隐私政策、使用条款可访问（`test-compliance.js` 29 项）
+- [x] 第三方许可署名（`THIRD-PARTY-NOTICES.md`，含 EN→EN 词库的 ECDICT 来源）
 - [x] 无远程代码：`popup.html` 不加载外链脚本，`content.js` 无 `eval`
+- [x] 5 张 1280×800 截图已生成（`node make-store-shots.js`）
+- [x] 上传包已生成（`node pack-extension.js` → `dist/hover-translate-1.7.0.zip`，12 个运行时文件 + icons/_locales）
 - [ ] 后台填写「单一用途 / 权限理由 / 数据使用」三项（本文件第 2–4 节）
-- [ ] 上传 zip（排除 `demo-shots/`、`Web/server/data/`、`node_modules/`）
-- [ ] 准备 5 张 1280×800 截图与 1 个 30 秒演示视频
+- [ ] 上传 `dist/hover-translate-1.7.0.zip` 并提交审核
 
 ---
 

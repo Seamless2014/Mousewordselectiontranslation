@@ -3,6 +3,9 @@
 node_modules/
 package-lock.json
 
+# 上架包（node pack-extension.js 生成，按版本命名，不入库）
+dist/
+
 # 词典构建的中间产物（ECDICT CSV 约 66MB，由 build-dict.js 按需下载生成）
 *.csv
 
