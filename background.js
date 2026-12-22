@@ -27,13 +27,24 @@
 // ---------- 词库加载（集中持有，全局唯一副本）----------
 //
 // importScripts 只在 service worker 顶层可用，且要求同源相对路径。
-// 顺序不能改：dict-lookup.js 里 lookupLocal() 依赖 LOCAL_DICT / DICT_EXTRA /
-// DICT_PHRASE，必须在最后加载。dict-phrase.js 缺失时词组查询自动降级，
-// 不影响单词查询。
-// 注意：四个文件都是顶层 var 声明，作用域是 worker 全局，重复 importScripts 无害。
-importScripts("dict.js", "dict-extra.js", "dict-phrase.js", "dict-lookup.js");
+// 顺序不能改：dict-pairs.js 先提供语言对注册表，dict-lookup.js 最后提供查询函数。
+// EN→ZH 三份词库随扩展一起加载（默认语言对，命中率最高）；
+// EN→EN 等语言对由 dict-pairs.js 在首次用到时懒加载，平时不占内存。
+// 注意：所有文件都是顶层 var 声明，作用域是 worker 全局，重复 importScripts 无害。
+importScripts("dict-pairs.js", "dict.js", "dict-extra.js", "dict-phrase.js", "dict-lookup.js");
 
-const HT_BG_VERSION = "1.6.0";
+// 默认语言对：EN→ZH（精选 + 扩展 + 词组）。
+// registerDictPair 由 dict-pairs.js 提供；该文件异常缺失时跳过登记，
+// 后续查词统一降级为在线，不影响 worker 启动。
+if (typeof registerDictPair === "function") {
+  registerDictPair("en_zh", {
+    core: typeof LOCAL_DICT === "undefined" ? null : LOCAL_DICT,
+    extra: typeof DICT_EXTRA === "undefined" ? null : DICT_EXTRA,
+    phrase: typeof DICT_PHRASE === "undefined" ? null : DICT_PHRASE
+  });
+}
+
+const HT_BG_VERSION = "1.7.0";
 
 // dict.js / dict-extra.js / dict-phrase.js 末尾都有「仅保留合法键」的自检，
 // 这里再兜一层：确认词库真的可用，否则把查词请求直接判为未命中（走在线兜底）。
@@ -57,17 +68,37 @@ const CHANNEL_COOLDOWN_MS = 120000; // 通道连续失败后的冷却时长（�
 const TARGET_LANGS = ["zh-CN", "zh-TW", "en", "fr", "es", "ru", "ja", "ko", "pt", "el"];
 const DEFAULT_TARGET = "zh-CN";
 
+// 小写 → 规范写法。离线查词在热路径上（每次悬停都调用），用 Map 查表
+// 避免每次都对白名单做 toLowerCase 循环（每次 10 个字符串分配）。
+const TARGET_CANON = new Map(TARGET_LANGS.map(lang => [lang.toLowerCase(), lang]));
+
 /**
  * 归一化目标语言：容忍大小写与下划线写法（zh_tw / ZH-TW → zh-TW），
  * 非白名单值一律回落简体中文。
  */
 function normalizeTarget(raw) {
   const canon = String(raw || "").trim().replace(/_/g, "-").toLowerCase();
-  for (const lang of TARGET_LANGS) {
-    if (lang.toLowerCase() === canon) return lang;
-  }
-  return DEFAULT_TARGET;
+  return TARGET_CANON.get(canon) || DEFAULT_TARGET;
 }
+
+// ---------- 源语言（取自页面文字，不是用户设置）----------
+// 内容脚本按文字系统判出 ru/ja/ko/el/ar/th/he/zh 后透传过来。
+// 这里做白名单收敛：非法值一律按英语处理（历史行为），避免把任意字符串
+// 拼进在线接口的 sl / langpair 参数。
+const SOURCE_LANGS = ["en", "zh", "ja", "ko", "ru", "el", "ar", "th", "he", "fr", "es", "de", "pt", "it"];
+const DEFAULT_SOURCE = "en";
+
+function normalizeSource(raw) {
+  const canon = String(raw || "").trim().replace(/_/g, "-").toLowerCase().split("-")[0];
+  return SOURCE_LANGS.indexOf(canon) >= 0 ? canon : DEFAULT_SOURCE;
+}
+
+// chrome.tts 需要完整的 BCP-47 标签，按源语言映射到常用发音人
+const TTS_LANG = {
+  en: "en-US", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR", ru: "ru-RU",
+  el: "el-GR", ar: "ar-SA", th: "th-TH", he: "he-IL",
+  fr: "fr-FR", es: "es-ES", de: "de-DE", pt: "pt-PT", it: "it-IT"
+};
 
 const cache = new Map();        // word\0target -> { ok, display, phonetic, plain, groups }
 
@@ -192,11 +223,12 @@ function withTimeout(run, ms, label) {
 // ---------- 在线翻译 ----------
 // 主通道：Google 翻译免费端点（无需 Key），词典释义最全
 // 备用通道：MyMemory（免费额度，无需 Key）
-async function fetchGoogle(word, signal, target) {
+async function fetchGoogle(word, signal, target, source) {
   // 精简参数：dt=t 整句译文、dt=bd 词典释义；去掉 dt=rm 可减小响应体、加快解析
   const url =
     "https://translate.googleapis.com/translate_a/single" +
-    "?client=gtx&sl=en&tl=" + encodeURIComponent(target) + "&dt=t&dt=bd&q=" +
+    "?client=gtx&sl=" + encodeURIComponent(source) +
+    "&tl=" + encodeURIComponent(target) + "&dt=t&dt=bd&q=" +
     encodeURIComponent(word);
 
   const res = await fetch(url, { signal });
@@ -230,9 +262,10 @@ async function fetchGoogle(word, signal, target) {
   };
 }
 
-async function fetchMyMemory(word, signal, target) {
+async function fetchMyMemory(word, signal, target, source) {
   const url =
-    "https://api.mymemory.translated.net/get?langpair=en|" +
+    "https://api.mymemory.translated.net/get?langpair=" +
+    encodeURIComponent(source) + "|" +
     encodeURIComponent(target) + "&q=" +
     encodeURIComponent(word);
 
@@ -275,13 +308,14 @@ function normalizePos(raw) {
  * @param {string} word 要翻译的词
  * @param {object} budget { channel, total } 超时预算；缺省用常规值
  * @param {string} target 目标语言（已归一化的白名单值）
+ * @param {string} source 源语言（已归一化的白名单值）
  */
-function raceChannels(word, budget, target) {
+function raceChannels(word, budget, target, source) {
   const channelTimeout = (budget && budget.channel) || CHANNEL_TIMEOUT;
   const totalTimeout = (budget && budget.total) || TOTAL_TIMEOUT;
   const channels = [
-    { name: "Google", run: sig => fetchGoogle(word, sig, target) },
-    { name: "MyMemory", run: sig => fetchMyMemory(word, sig, target) }
+    { name: "Google", run: sig => fetchGoogle(word, sig, target, source) },
+    { name: "MyMemory", run: sig => fetchMyMemory(word, sig, target, source) }
   ];
 
   // 健康通道优先；全部处于冷却时则照常尝试（有结果总比没有强）
@@ -341,14 +375,16 @@ function raceChannels(word, budget, target) {
  */
 async function translate(word, opts) {
   const target = normalizeTarget(opts && opts.target);
-  const key = word + "\u0000" + target;
+  const source = normalizeSource(opts && opts.source);
+  // 源语言也进键：同一个词形在不同文字系统里可能是不同语言
+  const key = word + "\u0000" + source + "\u0000" + target;
   const hit = cacheGet(key);
   if (hit) return hit;
 
   const budget = (opts && opts.extended)
     ? { channel: RETRY_CHANNEL_TIMEOUT, total: RETRY_TOTAL_TIMEOUT }
     : null;
-  const res = await raceChannels(word, budget, target);
+  const res = await raceChannels(word, budget, target, source);
   // 仅缓存成功结果，避免把临时失败固化
   if (res && res.ok) cacheSet(key, res);
   return res;
@@ -381,16 +417,33 @@ async function translate(word, opts) {
 //   悬停 "swimming pool" 的 pool → pool 仅 extra，让位词组 → "游泳池"
 //   悬停 "out of the blue" 的 the → the 是 core，返回 "定冠词"
 //   悬停 "insofar as" 的 insofar → 单词未收录 → "在...的限度内"
-function lookupOffline(rawWord, rawPhrases) {
-  const w = String(rawWord || "").toLowerCase().trim();
-  const list = Array.isArray(rawPhrases) ? rawPhrases : [];
-  if (!w && !list.length) return { ok: false, found: false, reason: "empty" };
-  if (!DICT_READY) return { ok: false, found: false, reason: "dict-unavailable" };
+// 目标语言 → 语言对键的缓存：离线查词在热路径上（每次悬停都会走），
+// 避免每次都做 normalizeTarget 的白名单遍历与 dictPairKey 的字符串切分。
+const PAIR_KEY_CACHE = new Map();
 
-  const wordHit = w ? lookupLocal(w) : null;
+function pairKeyForTarget(rawTarget) {
+  const target = normalizeTarget(rawTarget);
+  let key = PAIR_KEY_CACHE.get(target);
+  if (key === undefined) {
+    key = typeof dictPairKey === "function" ? dictPairKey("en", target) : "";
+    PAIR_KEY_CACHE.set(target, key);
+  }
+  return key;
+}
+
+/**
+ * 在已加载的语言对内查词（同步部分）。
+ * EN→ZH 同步返回；EN→EN 由调用方在 payload 就绪后进入这里。
+ */
+function lookupInPairData(pair, pairKey, w, list) {
+  if (!pair || (!pair.core && !pair.extra && !pair.phrase)) {
+    return { ok: false, found: false, reason: "dict-unavailable" };
+  }
+
+  const wordHit = w ? lookupInPair(pair.core, pair.extra, pair.phrase, w) : null;
   // 精选单词直接胜出，不查词组
   if (wordHit && wordHit.tier === "core") {
-    return { ok: true, found: true, result: buildLocalResult(wordHit) };
+    return { ok: true, found: true, result: pairResult(wordHit, pairKey) };
   }
 
   // 词组按候选顺序（由短到长）试，命中即用
@@ -398,14 +451,56 @@ function lookupOffline(rawWord, rawPhrases) {
     for (const p of list) {
       const s = String(p || "");
       if (s.indexOf(" ") < 0) continue; // 单段不算词组
-      const phraseHit = lookupLocal(s);
-      if (phraseHit) return { ok: true, found: true, result: buildLocalResult(phraseHit) };
+      const phraseHit = lookupInPair(pair.core, pair.extra, pair.phrase, s);
+      if (phraseHit) return { ok: true, found: true, result: pairResult(phraseHit, pairKey) };
     }
   }
 
   // 词组都没命中 → 回落到那个 extra 单词（有总比没有好）
-  if (wordHit) return { ok: true, found: true, result: buildLocalResult(wordHit) };
+  if (wordHit) return { ok: true, found: true, result: pairResult(wordHit, pairKey) };
   return { ok: true, found: false };
+}
+
+/**
+ * 把查询命中组装成气泡结果。
+ * EN→EN 只有一份词库，词条角标统一显示「本地词库」；
+ * 合成词（compound）与词组（phrase）保持原样。
+ */
+function pairResult(hit, pairKey) {
+  const r = buildLocalResult(hit);
+  if (pairKey === "en_en" && r.tier === "extra") r.tier = "core";
+  return r;
+}
+
+/**
+ * 离线查词入口。
+ *
+ * 返回对象或 Promise：语言对已就绪（EN→ZH、或 EN→EN 已加载过）时同步返回，
+ * 只有 EN→EN 首次查词需要 await 懒加载。调用方用 typeof .then 判断。
+ */
+function lookupOffline(rawWord, rawPhrases, rawTarget) {
+  const w = String(rawWord || "").toLowerCase().trim();
+  const list = Array.isArray(rawPhrases) ? rawPhrases : [];
+  if (!w && !list.length) return { ok: false, found: false, reason: "empty" };
+  // 语言对注册表异常缺失（文件损坏/加载失败）时按词库不可用处理
+  if (typeof dictPairKey !== "function" || typeof getDictPair !== "function") {
+    return { ok: false, found: false, reason: "dict-unavailable" };
+  }
+
+  // 语言对分片：本地词库都是「英 → 外」方向，源语言固定英语，目标由设置决定。
+  // 没有对应语言对（如 EN→JA）时直接返回 no-pair，由内容脚本走在线通道。
+  const pairKey = pairKeyForTarget(rawTarget);
+  if (!pairKey) return { ok: false, found: false, reason: "no-pair" };
+
+  const pairOrPromise = getDictPair(pairKey);
+  if (!pairOrPromise) return { ok: false, found: false, reason: "dict-unavailable" };
+
+  if (typeof pairOrPromise.then === "function") {
+    return pairOrPromise.then(pair => pair
+      ? lookupInPairData(pair, pairKey, w, list)
+      : { ok: false, found: false, reason: "dict-unavailable" });
+  }
+  return lookupInPairData(pairOrPromise, pairKey, w, list);
 }
 
 // ---------- 消息路由 ----------
@@ -417,18 +512,29 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || !msg.type) return;
 
   if (msg.type === "HT_LOOKUP") {
-    // 本地查词是纯内存操作，无需 async，但保持与 HT_TRANSLATE 一致的响应契约
-    let resp;
+    // EN→ZH 是纯内存同步操作；EN→EN 首次查词需要先 fetch 词库 JSON，
+    // 因此这里两种返回形态都要处理：同步结果直接响应，Promise 则异步响应。
+    const finish = resp => {
+      // 命中本地词库 → 异步落到生词本（不阻塞响应）
+      if (resp && resp.ok && resp.found && resp.result) {
+        recordHistory(msg.word, resp.result);
+      }
+      sendResponse(resp);
+    };
+    let out;
     try {
-      resp = lookupOffline(msg.word, msg.phrases);
+      out = lookupOffline(msg.word, msg.phrases, msg.target);
     } catch (e) {
-      resp = { ok: false, found: false, reason: String(e && e.message ? e.message : e) };
+      sendResponse({ ok: false, found: false, reason: String(e && e.message ? e.message : e) });
+      return false;
     }
-    // 命中本地词库 → 异步落到生词本（不阻塞响应）
-    if (resp && resp.ok && resp.found && resp.result) {
-      recordHistory(msg.word, resp.result);
+    if (out && typeof out.then === "function") {
+      out.then(finish, e => sendResponse({
+        ok: false, found: false, reason: String(e && e.message ? e.message : e)
+      }));
+      return true; // 异步响应
     }
-    sendResponse(resp);
+    finish(out);
     return false; // 已同步响应
   }
 
@@ -488,8 +594,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const core = typeof LOCAL_DICT === "object" && LOCAL_DICT ? Object.keys(LOCAL_DICT).length : 0;
     const extra = typeof DICT_EXTRA === "object" && DICT_EXTRA ? Object.keys(DICT_EXTRA).length : 0;
     const phrase = typeof DICT_PHRASE === "object" && DICT_PHRASE ? Object.keys(DICT_PHRASE).length : 0;
+    const enEn = typeof dictPairCount === "function" ? dictPairCount("en_en") : 0;
     sendResponse({
-      ok: DICT_READY, core: core, extra: extra, phrase: phrase,
+      ok: DICT_READY, core: core, extra: extra, phrase: phrase, enEn: enEn,
+      // 已加载/支持的语言对，供 popup 与诊断使用
+      pairs: typeof dictPairSummary === "function" ? dictPairSummary() : [],
       words: core + extra, total: core + extra + phrase, version: HT_BG_VERSION
     });
     return false;
@@ -499,17 +608,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const w = String(msg.word || "").trim();
     const selection = msg.selection ? String(msg.selection).trim() : w;
     const isWithContext = !!(msg.context && msg.context !== w) || (selection !== w && selection.length > 0);
-    // 目标语言统一在这里归一化，下面所有在线请求都用同一个值
+    // 目标语言/源语言统一在这里归一化，下面所有在线请求都用同一组值
     const target = normalizeTarget(msg.target);
+    const source = normalizeSource(msg.source);
 
     // 带上下文翻译：同时翻译"完整句/段落"和"用户选中片段"
     // 两者并行请求，各自竞速通道，取最快结果
     if (isWithContext) {
       Promise.all([
         // 完整文本翻译（带上下文）
-        translate(w, { extended: msg.extended === true, target: target }),
+        translate(w, { extended: msg.extended === true, target: target, source: source }),
         // 选段原文翻译（独立请求，保证精确对应）
-        selection !== w ? translate(selection, { extended: msg.extended === true, target: target }) : Promise.resolve(null)
+        selection !== w ? translate(selection, { extended: msg.extended === true, target: target, source: source }) : Promise.resolve(null)
       ]).then(([fullRes, selRes]) => {
         const combinedOk = (fullRes && fullRes.ok) || (selRes && selRes.ok);
         if (!combinedOk) {
@@ -537,7 +647,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
 
     // 普通翻译（无上下文）：走原有流程
-    translate(w, { extended: msg.extended === true, target: target })
+    translate(w, { extended: msg.extended === true, target: target, source: source })
       .then(res => {
         if (res && res.ok) recordHistory(w, res);
         sendResponse(res);
@@ -559,7 +669,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     try {
       chrome.tts.speak(w, {
-        lang: "en-US",
+        // 日语/俄语等按源语言选发音人，否则会用英文音色硬读假名/西里尔
+        lang: TTS_LANG[normalizeSource(msg.source)] || "en-US",
         rate: 0.95,
         pitch: 1.0,
         volume: 1.0,

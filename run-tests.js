@@ -64,9 +64,11 @@ const SUITES = [
   { file: "test-extra.js",      name: "扩展词库",   needsJsdom: false },
   { file: "test-background.js", name: "后台查词",   needsJsdom: false },
   { file: "test-edge.js",       name: "边界与契约", needsJsdom: false },
+  { file: "test-segmenter.js",  name: "取词分词",   needsJsdom: false },
   { file: "test-iframe-fix.js", name: "iframe与气泡", needsJsdom: false },
   { file: "test-selection.js",  name: "选段优先级", needsJsdom: false },
   { file: "test-perf.js",       name: "在线性能",   needsJsdom: false },
+  { file: "test-dict-pairs.js", name: "词库分片",   needsJsdom: false },
   { file: "test-e2e.js",        name: "端到端",     needsJsdom: true },
   { file: "test-switch.js",     name: "开关链路",   needsJsdom: true },
 ];

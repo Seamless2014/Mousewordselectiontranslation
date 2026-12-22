@@ -182,9 +182,9 @@ console.log("词库文件实际条目：精选 " + realCore + " 条，扩展 " +
   const w = createWorker({ withDict: true });
 
   // ---- 装配校验 ----
-  check("importScripts 调用了 4 个文件", w.importCalls.length === 4, JSON.stringify(w.importCalls));
-  check("importScripts 顺序正确（dict -> dict-extra -> dict-phrase -> dict-lookup）",
-    w.importCalls.join(",") === "dict.js,dict-extra.js,dict-phrase.js,dict-lookup.js",
+  check("importScripts 调用了 5 个文件", w.importCalls.length === 5, JSON.stringify(w.importCalls));
+  check("importScripts 顺序正确（dict-pairs -> dict -> dict-extra -> dict-phrase -> dict-lookup）",
+    w.importCalls.join(",") === "dict-pairs.js,dict.js,dict-extra.js,dict-phrase.js,dict-lookup.js",
     JSON.stringify(w.importCalls));
   check("worker 全局可见 LOCAL_DICT",
     w.sandbox.LOCAL_DICT && Object.keys(w.sandbox.LOCAL_DICT).length === realCore,

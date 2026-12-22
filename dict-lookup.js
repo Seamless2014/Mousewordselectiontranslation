@@ -173,10 +173,12 @@ function normalizePhrase(s) {
  *   3. 去掉首尾冠词（"a bit of" → "bit of"，当用户多选了冠词）
  *
  * @param {string} rawPhrase 原始文本
+ * @param {object} [phraseDict] 词组词库；缺省读取全局 DICT_PHRASE（EN→ZH）
  * @returns {object|null} 与 lookupLocal 同构：{ word, matched, entry, tier, phrase:true }
  */
-function lookupPhrase(rawPhrase) {
-  if (typeof DICT_PHRASE === "undefined" || !DICT_PHRASE) return null;
+function lookupPhrase(rawPhrase, phraseDict) {
+  const P = phraseDict || (typeof DICT_PHRASE === "undefined" ? null : DICT_PHRASE);
+  if (!P) return null;
 
   let key = normalizePhrase(rawPhrase);
   if (!key || key.length < 3 || key.length > 60) return null;
@@ -188,7 +190,7 @@ function lookupPhrase(rawPhrase) {
   }
 
   const tryKey = k => {
-    const hit = lookupInDict(DICT_PHRASE, k);
+    const hit = lookupInDict(P, k);
     return hit ? { word: key, matched: k, entry: hit, tier: "phrase", phrase: true, inflected: false } : null;
   };
 
@@ -205,31 +207,35 @@ function lookupPhrase(rawPhrase) {
 }
 
 /**
- * 依次尝试：原词 -> 各还原候选 -> 连字符拆词，返回首个命中的词条。
+ * 两级词库查询（v1.7.0 起支持任意语言对）。
  *
- * 查询顺序：精选词库 dict.js 优先（释义更精炼、词性更准），
- * 未命中再查 ECDICT 扩展词库 dict-extra.js。
- * 这样精选词条的展示质量不会被机器生成的释义覆盖。
+ * 词库由 dict-pairs.js 按语言对懒加载后传入，本函数不再直接读全局，
+ * 因此 EN→ZH（精选 + 扩展 + 词组）与 EN→EN（只有扩展层）走同一套逻辑。
+ *
+ * 查询顺序：core 优先（释义更精炼、词性更准），未命中再查 extra，
+ * 避免机器生成的释义覆盖精选词条。
  *
  * @returns {object|null} { word, matched, entry, inflected? } 或 null
  */
-function lookupLocal(rawWord) {
-  // 两个词库都缺失时降级为纯在线模式，不让异常中断取词流程
-  const hasMain = typeof LOCAL_DICT === "undefined" ? false : !!LOCAL_DICT;
-  const hasExtra = typeof DICT_EXTRA === "undefined" ? false : !!DICT_EXTRA;
-  const hasPhrase = typeof DICT_PHRASE === "undefined" ? false : !!DICT_PHRASE;
+function lookupInPair(coreDict, extraDict, phraseDict, rawWord) {
+  // 三份都缺失时降级为纯在线模式，不让异常中断取词流程
+  const hasMain = !!coreDict;
+  const hasExtra = !!extraDict;
+  const hasPhrase = !!phraseDict;
   if (!hasMain && !hasExtra && !hasPhrase) return null;
 
   const w = String(rawWord).toLowerCase();
 
   // 含空格 → 只可能是词组查询，直接走词组分支，省掉无谓的单词查表
   if (w.indexOf(" ") >= 0 || w.indexOf("\u00a0") >= 0) {
-    return hasPhrase ? lookupPhrase(w) : null;
+    return hasPhrase ? lookupPhrase(w, phraseDict) : null;
   }
 
   const dicts = [];
-  if (hasMain) dicts.push({ name: "core", dict: LOCAL_DICT });
-  if (hasExtra) dicts.push({ name: "extra", dict: DICT_EXTRA });
+  if (hasMain) dicts.push({ name: "core", dict: coreDict });
+  if (hasExtra) dicts.push({ name: "extra", dict: extraDict });
+  // 只有词组库时查不到单词
+  if (!dicts.length) return null;
 
   // 按词库优先级依次查：先原词
   for (const d of dicts) {
@@ -250,7 +256,7 @@ function lookupLocal(rawWord) {
   }
 
   // 最后尝试连字符拆词（如 decision-maker -> decision + maker）
-  const compound = lookupCompound(w, lookupLocal);
+  const compound = lookupCompound(w, p => lookupInPair(coreDict, extraDict, phraseDict, p));
   if (compound) {
     return {
       word: w,
@@ -262,6 +268,17 @@ function lookupLocal(rawWord) {
     };
   }
   return null;
+}
+
+/**
+ * EN→ZH 查询入口（向后兼容）：读取全局词库后交给 lookupInPair。
+ * 其他语言对由 background 从 dict-pairs.js 取到词库后直接调用 lookupInPair。
+ */
+function lookupLocal(rawWord) {
+  const core = typeof LOCAL_DICT === "undefined" ? null : LOCAL_DICT;
+  const extra = typeof DICT_EXTRA === "undefined" ? null : DICT_EXTRA;
+  const phrase = typeof DICT_PHRASE === "undefined" ? null : DICT_PHRASE;
+  return lookupInPair(core, extra, phrase, rawWord);
 }
 
 /**

@@ -213,15 +213,19 @@ t("content.js / popup.js 的白名单与后台一致",
   "content=" + contentTargets.join(",") + " popup=" + popupTargets.join(","));
 
 t("background.js 有目标语言归一化（非白名单回落 zh-CN）",
-  /function normalizeTarget\(raw\)[\s\S]{0,320}return DEFAULT_TARGET/.test(bgSrc));
+  /const TARGET_CANON = new Map\(TARGET_LANGS/.test(bgSrc) &&
+  /function normalizeTarget\(raw\)[\s\S]{0,320}DEFAULT_TARGET/.test(bgSrc));
 t("在线通道使用目标语言（Google tl= / MyMemory langpair）",
+  /sl=" \+ encodeURIComponent\(source\)/.test(bgSrc) &&
   /tl=" \+ encodeURIComponent\(target\)/.test(bgSrc) &&
-  /langpair=en\|" \+\s*encodeURIComponent\(target\)/.test(bgSrc));
+  /langpair=" \+\s*encodeURIComponent\(source\) \+ "\|"/.test(bgSrc));
 t("在线缓存键含目标语言（不同语言不串味）",
-  /const key = word \+ "\\u0000" \+ target;/.test(bgSrc));
+  /const key = word \+ "\\u0000" \+ source \+ "\\u0000" \+ target;/.test(bgSrc));
 
-t("content.js 非简体中文目标语言跳过离线词库",
-  /state\.targetLang === "zh-CN"[\s\S]{0,80}requestLocal\(rawWord, phrases\)[\s\S]{0,40}: null/.test(contentJs));
+t("content.js 离线词库只用于有语言对的目标语言（中/英）",
+  /const OFFLINE_TARGETS = \["zh-CN", "en"\]/.test(contentJs) &&
+  /function hasOfflinePair\(source\)[\s\S]{0,160}OFFLINE_TARGETS\.indexOf\(state\.targetLang\)/.test(contentJs) &&
+  /const canOffline = hasOfflinePair\(source\);[\s\S]{0,120}requestLocal\(rawWord, phrases\)/.test(contentJs));
 t("content.js 请求在线翻译时带上目标语言",
   /type: "HT_TRANSLATE",[\s\S]{0,120}target: state\.targetLang/.test(contentJs));
 t("content.js 选段翻译同样带目标语言",

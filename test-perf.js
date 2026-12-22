@@ -97,6 +97,7 @@ const api = {
   noteChannelFailure: workerSandbox.noteChannelFailure,
   isChannelCoolingDown: workerSandbox.isChannelCoolingDown,
   normalizeTarget: workerSandbox.normalizeTarget,
+  normalizeSource: workerSandbox.normalizeSource,
   CHANNEL_TIMEOUT: vm.runInContext("CHANNEL_TIMEOUT", workerSandbox),
   TOTAL_TIMEOUT: vm.runInContext("TOTAL_TIMEOUT", workerSandbox),
 };
@@ -264,6 +265,36 @@ function mmPlan(delay, ok = true) {
   const n3 = fetchCallCount;
   check("场景5c 缓存隔离：不同目标语言各自请求、切回仍命中缓存",
     n1 > 0 && n2 > 0 && n3 === 0, "zh=" + n1 + " fr=" + n2 + " zh-again=" + n3);
+
+  // ---- 5d. 源语言（多语言取词）----
+  // 内容脚本按文字系统判出 ru/ja/ko 后透传 source，两条通道必须用源语言出网，
+  // 否则俄语词会被当成英文翻译，返回一堆乱码。
+  fetchPlan = [googlePlan(35), mmPlan(40)];
+  fetchUrls = [];
+  fetchCallCount = 0;
+  r = await api.translate("эффективность", { source: "ru", target: "zh-CN" });
+  const ruUrls = fetchUrls.join(" ");
+  check("场景5d 源语言：请求成功", r && r.ok === true);
+  check("场景5d 源语言：Google 通道使用 sl=ru", /[?&]sl=ru(&|$)/.test(ruUrls), ruUrls.slice(0, 90));
+  check("场景5d 源语言：MyMemory 通道使用 langpair=ru|zh-CN",
+    /langpair=ru\|zh-CN&/.test(ruUrls), ruUrls.slice(0, 90));
+
+  check("场景5d 源语言归一化：ru-RU → ru", api.normalizeSource("ru-RU") === "ru");
+  check("场景5d 源语言归一化：未知值回落 en", api.normalizeSource("klingon") === "en");
+  check("场景5d 目标语言默认 zh-CN", api.normalizeTarget(undefined) === "zh-CN");
+
+  // 同一词形但不同源语言不得共用缓存
+  fetchPlan = [googlePlan(30), mmPlan(40)];
+  fetchCallCount = 0;
+  await api.translate("sake", { source: "en", target: "zh-CN" });
+  fetchCallCount = 0;
+  await api.translate("sake", { source: "ja", target: "zh-CN" });
+  const nJa = fetchCallCount;
+  fetchCallCount = 0;
+  await api.translate("sake", { source: "en", target: "zh-CN" });
+  const nEn = fetchCallCount;
+  check("场景5e 缓存隔离：同词不同源语言各自请求、切回命中缓存",
+    nJa > 0 && nEn === 0, "ja=" + nJa + " en-again=" + nEn);
 
   // ---- 6. 失败结果不写入缓存 ----
   const before = api.cacheGet("allfail");

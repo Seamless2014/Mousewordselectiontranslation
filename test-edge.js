@@ -30,7 +30,7 @@ t("content.js translateWord 已改为 async", /async\s+function\s+translateWord/
 t("content.js 用 reqSeq 丢弃过期异步响应",
   /seq\s*!==\s*state\.reqSeq/.test(contentSrc));
 t("content.js attemptTranslate 吞掉 translateWord 的 rejection",
-  /translateWord\(hit\.word,\s*phrases\)\.catch/.test(contentSrc));
+  /translateWord\(hit\.word,\s*phrases(?:,\s*hit\.source)?\)\.catch/.test(contentSrc));
 
 // --- 2. 后台消息契约 ---
 const bgSrc = fs.readFileSync(path.join(DIR, "background.js"), "utf8");
@@ -124,17 +124,17 @@ t("content.js 缓存键含目标语言（切换语言后不读旧缓存）",
 t("content.js 气泡角标区分词组来源",
   /tier\s*===\s*"phrase"\s*\?\s*tt\("badgePhrase"/.test(contentSrc));
 t("background.js 分层优先：core 单词直接胜出",
-  /wordHit\.tier\s*===\s*"core"[\s\S]{0,200}buildLocalResult\(wordHit\)/.test(bgSrc));
+  /wordHit\.tier\s*===\s*"core"[\s\S]{0,200}pairResult\(wordHit,\s*pairKey\)/.test(bgSrc));
 t("background.js 分层优先：词组按候选顺序命中即止",
   /for\s*\(const\s+p\s+of\s+list\)[\s\S]{0,400}phraseHit[\s\S]{0,120}return/.test(bgSrc));
 t("background.js 词组全未命中时回落 extra 单词",
   /if\s*\(wordHit\)\s*return\s*\{\s*ok:\s*true,\s*found:\s*true/.test(bgSrc));
-t("background.js importScripts 顺序含 dict-phrase",
-  /importScripts\("dict\.js",\s*"dict-extra\.js",\s*"dict-phrase\.js",\s*"dict-lookup\.js"\)/.test(bgSrc));
+t("background.js importScripts 先加载语言对注册表，再加载词库与查询模块",
+  /importScripts\("dict-pairs\.js",\s*"dict\.js",\s*"dict-extra\.js",\s*"dict-phrase\.js",\s*"dict-lookup\.js"\)/.test(bgSrc));
 t("dict-phrase.js 缺失时不影响单词查询（DICT_READY 兜底）",
   /typeof\s+DICT_PHRASE\s*===\s*"object"/.test(bgSrc));
 t("dict-lookup.js 词组缺失时优雅降级",
-  /typeof\s+DICT_PHRASE\s*===\s*"undefined"\s*\|\|\s*!DICT_PHRASE/.test(dictLookupSrc));
+  /const P = phraseDict \|\| \(typeof DICT_PHRASE === "undefined" \? null : DICT_PHRASE\)/.test(dictLookupSrc));
 
 // --- 3. 词库缺失时的降级（无 dict.js）---
 const sb2 = { console, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, String, Number, Error, JSON };
@@ -172,7 +172,7 @@ t("popup.js 用 try/catch 包裹 sendMessage", /try\s*\{[\s\S]{0,400}HT_DICT_INF
 // 「翻译服务暂时不可用」，再悬停又正常。现在内容脚本失败后静默重试一次
 // （后台放宽超时），后台另带通道冷却，避免陪不可达通道反复耗到超时。
 t("content.js 失败后静默重试一次（requestOnline 递归 + isRetry 标记）",
-  /function\s+requestOnline\s*\([^)]*isRetry[\s\S]{0,1200}requestOnline\(rawWord,\s*seq,\s*true\s*,\s*cacheKey\)/.test(contentSrc));
+  /function\s+requestOnline\s*\([^)]*isRetry[\s\S]{0,1400}requestOnline\(rawWord,\s*seq,\s*true,\s*cacheKey(?:,\s*source)?\)/.test(contentSrc));
 t("重试请求带 extended 标记（让后台放宽超时预算）",
   /extended:\s*isRetry\s*===\s*true/.test(contentSrc));
 t("重试期间显示「重试中」加载态而非报错", /重试中/.test(contentSrc));

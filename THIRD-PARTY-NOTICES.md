@@ -10,7 +10,9 @@
 - 用途：作为 `dict.js` 的基础数据，经裁剪、去重与格式转换后内置于扩展，用于离线查词。
 - 本项目对其所做的修改：
   - 仅保留常用词条与必要字段（单词、音标、词性、释义），压缩为扩展内置的 JS 数据文件；
-  - 在 ECDICT 词条基础上，另行生成 `dict-extra.js`（扩展词库）与 `dict-phrase.js`（词组词库）。
+  - 在 ECDICT 词条基础上，另行生成 `dict-extra.js`（扩展词库）与 `dict-phrase.js`（词组词库）；
+  - 取 ECDICT 的英文 `definition` 字段生成 `dict-en-en.json`（英→英离线释义，约 2.2 万条），
+    生成逻辑见 `build-dict-en-en.py`；该文件首次使用时才加载，不随扩展启动常驻内存。
 - 许可：MIT License，全文如下。
 
 ```

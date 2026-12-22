@@ -27,7 +27,7 @@
   if (window.__hoverTranslateInjected) return;
   window.__hoverTranslateInjected = true;
 
-  const HT_VERSION = "1.6.0";
+  const HT_VERSION = "1.7.0";
 
   // 后台查词的超时保护：本地查词实测 1–3 ms，200 ms 已经非常宽松。
   // 设这个上限是为了应对「service worker 正在重建」等极端情况 ——
@@ -196,6 +196,14 @@
   // ---------- 离线查词（转发给后台）----------
   // 词形还原、两级词库优先级、词条结构组装全部在 service worker 侧完成
   // （见 dict-lookup.js），内容脚本只关心"给我一个能画的结果"。
+  //
+  // 词库按语言对分片（v1.7.0）：后台只加载当前目标语言对应的词库文件，
+  // 这里只声明「哪些目标语言有离线段」——新增语言对时同步这一处即可。
+  const OFFLINE_TARGETS = ["zh-CN", "en"];
+
+  function hasOfflinePair(source) {
+    return source === "en" && OFFLINE_TARGETS.indexOf(state.targetLang) >= 0;
+  }
 
   /**
    * 向后台请求离线查词。
@@ -217,7 +225,7 @@
       let sent = false;
       try {
         const ret = chrome.runtime.sendMessage(
-          { type: "HT_LOOKUP", word: word, phrases: phrases || [] },
+          { type: "HT_LOOKUP", word: word, phrases: phrases || [], target: state.targetLang },
           resp => {
             if (chrome.runtime.lastError) { done(null); return; }
             // SW 已就绪（无论是否命中，只要回应了就说明 importScripts 完成）
@@ -240,10 +248,27 @@
   }
 
   // ---------- 取词 ----------
-  // 判断字符是否为英文字母（含连字符、撇号，用于 don't / well-known）
+  // 字符判定分两层：
+  //   1. 空格分词的语言（拉丁、西里尔、希腊、阿拉伯、希伯来…）沿用原来的
+  //      「向两侧扩字母」规则 —— 英文的 don't / well-known 仍是一个词，
+  //      俄语/希腊语的缩写与连字符同理。
+  //   2. 无空格分词的语言（中日韩、泰文…）没有可依赖的分隔符，整段扩字母会
+  //      吃掉一整句，因此交给 Intl.Segmenter 做词边界切分。
+  //
+  // isWordChar 只对「空格分词」的字母返回 true，供选区边界收缩与 shadow
+  // 文本探测复用；CJK 等脚本由 isSegmentedLetter + Segmenter 处理。
+  const NON_SPACED_SCRIPT =
+    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
   function isWordChar(ch) {
-    return /[A-Za-z'-]/.test(ch);
+    if (!ch) return false;
+    // 英文缩写与连字符：don't / well-known 取词、选区收缩都要算作词内字符
+    if (ch === "'" || ch === "-" || ch === "\u2019") return true;
+    return /\p{L}/u.test(ch) && !NON_SPACED_SCRIPT.test(ch);
   }
+
+  // 取词结果的最大长度：过长的串多为编码/混淆或无空格语言的长句，直接放弃
+  const MAX_WORD_LEN = 45;
 
   // 词组查询时，单词之间的分隔只能是空格（不含标点）。
   // 词组词库的键是「纯小写字母 + 单空格」，所以遇到逗号/句号就该停下，
@@ -254,6 +279,87 @@
 
   // 词组候选的最大词数：与词库构建时的上限（6 段）保持一致
   const PHRASE_MAX_WORDS = 6;
+
+  // ---------- 源语言判定 ----------
+  // 只用于在线通道的 sl 参数与 TTS 语言，按文字系统粗判即可（宁可粗不可错）。
+  // 纯汉字有歧义：页面声明 ja 时按日语处理（日文汉字词用中文词典会切错）。
+  function detectSource(word) {
+    const w = String(word || "");
+    if (!w) return "en";
+    if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(w)) return "ja";
+    if (/[\p{Script=Hangul}]/u.test(w)) return "ko";
+    if (/[\p{Script=Han}]/u.test(w)) {
+      let lang = "";
+      try {
+        lang = String((document.documentElement && document.documentElement.lang) ||
+          (typeof navigator !== "undefined" && navigator.language) || "").toLowerCase();
+      } catch (_) {}
+      return lang.indexOf("ja") === 0 ? "ja" : "zh";
+    }
+    if (/[\p{Script=Cyrillic}]/u.test(w)) return "ru";
+    if (/[\p{Script=Greek}]/u.test(w)) return "el";
+    if (/[\p{Script=Arabic}]/u.test(w)) return "ar";
+    if (/[\p{Script=Hebrew}]/u.test(w)) return "he";
+    if (/[\p{Script=Thai}]/u.test(w)) return "th";
+    return "en";
+  }
+
+  // ---------- 无空格语言的分词 ----------
+  // Intl.Segmenter 是浏览器内置的 ICU 分词器：日语按词典切词（効率/的/な），
+  // 韩语按语节切（환경이），泰语也能切。构造开销不小，按语言缓存一份。
+  const SEG_WINDOW = 64;          // 只对光标前后 64 字切片分词，避免长文本全量处理
+  const segmenterCache = new Map();
+
+  function segmenterFor(locale) {
+    if (segmenterCache.has(locale)) return segmenterCache.get(locale);
+    let seg = null;
+    try {
+      if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+        seg = new Intl.Segmenter(locale, { granularity: "word" });
+      }
+    } catch (_) {
+      seg = null;   // 老浏览器没有 ICU 词边界数据时退化为不取词
+    }
+    segmenterCache.set(locale, seg);
+    return seg;
+  }
+
+  /**
+   * 用 Intl.Segmenter 取出光标处的词。
+   *
+   * @param {string} text 光标所在文本节点的全文
+   * @param {number} offset 光标字符偏移（可能落在标点/空白上）
+   * @returns {{word:string, start:number, end:number}|null}
+   */
+  function segmentWordAt(text, offset) {
+    if (!text) return null;
+    let at = Math.min(Math.max(offset, 0), text.length - 1);
+    // 光标常落在词与词的间隙上，退一格再试
+    if (!/\p{L}/u.test(text[at] || "")) at -= 1;
+    if (at < 0 || !/\p{L}/u.test(text[at] || "")) return null;
+
+    const locale = detectSource(text[at]);
+    const segmenter = segmenterFor(locale);
+    if (!segmenter) return null;
+
+    const from = Math.max(0, at - SEG_WINDOW);
+    const to = Math.min(text.length, at + SEG_WINDOW);
+    const rel = at - from;
+    let hit = null;
+    try {
+      for (const part of segmenter.segment(text.slice(from, to))) {
+        if (part.index <= rel && rel < part.index + part.segment.length) { hit = part; break; }
+      }
+    } catch (_) {
+      return null;
+    }
+    if (!hit) return null;
+    // isWordLike=false 表示纯空白/标点段（不同实现字段可能缺失，做双保险）
+    if (hit.isWordLike === false) return null;
+    const word = String(hit.segment || "").trim();
+    if (!word || !/\p{L}/u.test(word)) return null;
+    return { word: word, start: from + hit.index, end: from + hit.index + hit.segment.length };
+  }
 
   // ---------- Shadow DOM 穿透 ----------
   // 真机实测（chromium-1234 + playwright，见 verify-shadow-dom.js）：
@@ -350,7 +456,7 @@
     let tn;
     while ((tn = walker.nextNode())) {
       const value = tn.nodeValue;
-      if (!value || !/[A-Za-z]/.test(value)) continue;
+      if (!value || !/\p{L}/u.test(value)) continue;
       const hit = findCaretOffset(tn, x, y);
       if (!hit) continue;
       if (!best || hit.dist < best.dist) {
@@ -415,8 +521,23 @@
     let offset = range.startOffset;
     // 光标可能落在单词边界，向后试探一次
     if (offset >= text.length || !isWordChar(text[offset])) {
-      if (offset > 0 && isWordChar(text[offset - 1])) offset -= 1;
-      else return null;
+      if (offset > 0 && isWordChar(text[offset - 1])) {
+        offset -= 1;
+      } else {
+        // 无空格分词的语言（中日韩/泰文…）：交给 Intl.Segmenter 定词边界。
+        // 单字也接受（「手」「木」是完整的词），但过长的串仍按噪音丢弃。
+        const seg = segmentWordAt(text, offset);
+        if (!seg) return null;
+        if (seg.word.length > MAX_WORD_LEN) return null;
+        return {
+          word: seg.word,
+          phrases: [],                       // 词组库是英文短语，其他脚本不生成候选
+          node: node,
+          start: seg.start,
+          end: seg.end,
+          source: detectSource(seg.word)
+        };
+      }
     }
 
     let start = offset;
@@ -425,18 +546,20 @@
     while (end < text.length && isWordChar(text[end])) end++;
 
     let word = text.slice(start, end).replace(/^['-]+|['-]+$/g, "");
-    if (!word || !/[A-Za-z]/.test(word)) return null;
+    if (!word || !/\p{L}/u.test(word)) return null;
     // 纯单字母不翻译（避免噪音）
     if (word.length < 2) return null;
     // 过长的串忽略（多为编码/混淆串）
-    if (word.length > 45) return null;
+    if (word.length > MAX_WORD_LEN) return null;
 
     return {
       word: word,
       phrases: phraseCandidates(text, start, end),
       node: node,
       start: start,
-      end: end
+      end: end,
+      // 空格分词的真实单词目前只覆盖拉丁/西里尔等，源语言按文字系统判定
+      source: detectSource(word)
     };
   }
 
@@ -575,7 +698,8 @@
   function speakWord(word) {
     if (!word) return;
     try {
-      chrome.runtime.sendMessage({ type: "HT_TTS", word: word }, () => {
+      // 带上源语言，后台据此选择发音人（日语/俄语不能用英文音色朗读）
+      chrome.runtime.sendMessage({ type: "HT_TTS", word: word, source: detectSource(word) }, () => {
         void chrome.runtime.lastError;
       });
     } catch (_) {
@@ -775,12 +899,13 @@
    * @param {string} rawWord 悬停位置所在的那个单词
    * @param {string[]} [rawPhrases] 以该单词为中心扩展出的词组候选（由短到长）
    */
-  async function translateWord(rawWord, rawPhrases) {
+  async function translateWord(rawWord, rawPhrases, rawSource) {
     const seq = ++state.reqSeq;
     // 缓存键与 attemptTranslate 的去重键保持一致（单词 + 最长候选）。
     // 同一单词在不同上下文里可能命中不同词组，加上上下文才能正确区分。
     // 目标语言也进键：同一单词切到日语后不能读到中文缓存。
     const phrases = rawPhrases || [];
+    const source = rawSource || detectSource(rawWord);
     const key = state.targetLang + "\u0000" + rawWord.toLowerCase() + "\u0000" +
       (phrases.length ? phrases[phrases.length - 1] : "");
 
@@ -792,12 +917,14 @@
       return;
     }
 
-    // 1) 离线词库（后台集中持有）。
+    // 1) 离线词库（后台集中持有，按语言对分片：EN→ZH / EN→EN）。
     //    官方精选词条命中率约 93%，所以"先加载态、后结果"不会闪 ——
     //    正常情况下后台 1–3 ms 就返回，加载态根本来不及出现。
     //    命中顺序由后台决定：单词优先（更快），未命中再按候选由短到长试词组。
-    //    目标语言不是简体中文时跳过：词库只有中文释义。
-    const local = state.targetLang === "zh-CN"
+    //    只在「目标语言有离线段 + 源语言是英语」时才查：
+    //    俄日韩词不可能在英文词库里，白跑一次 200ms 超时更亏。
+    const canOffline = hasOfflinePair(source);
+    const local = canOffline
       ? await requestLocal(rawWord, phrases)
       : null;
     if (seq !== state.reqSeq) return; // 已被更晚的请求取代（鼠标已移到别的词）
@@ -815,7 +942,7 @@
     if (!state.onlineFallback) {
       renderResult({
         word: rawWord, display: rawWord, groups: [],
-        plain: state.targetLang === "zh-CN"
+        plain: canOffline
           ? tt("offlineOnly", "本地词库未收录（在线兜底已关闭）")
           : tt("targetNeedsOnline", "该目标语言需开启在线翻译"),
         source: "local"
@@ -824,7 +951,7 @@
       return;
     }
 
-    requestOnline(rawWord, seq, false, key);
+    requestOnline(rawWord, seq, false, key, source);
   }
 
   /**
@@ -842,7 +969,8 @@
    *   必须与 translateWord 读缓存用的键完全一致——在线结果曾误用纯单词键
    *   写入，导致同一 Map 读写两套键、在线缓存永不命中。
    */
-  function requestOnline(rawWord, seq, isRetry, cacheKey) {
+  function requestOnline(rawWord, seq, isRetry, cacheKey, rawSource) {
+    const source = rawSource || detectSource(rawWord);
     const loadingTimer = setTimeout(() => {
       if (seq !== state.reqSeq) return;
       renderLoading(rawWord, isRetry ? tt("retrySlow", "网络较慢，重试中…") : undefined);
@@ -853,7 +981,7 @@
     // "Extension context invalidated"。必须捕获，否则用户看到的是"完全没反应"。
     try {
       chrome.runtime.sendMessage(
-        { type: "HT_TRANSLATE", word: rawWord, extended: isRetry === true, target: state.targetLang },
+        { type: "HT_TRANSLATE", word: rawWord, extended: isRetry === true, target: state.targetLang, source: source },
         resp => {
           clearTimeout(loadingTimer);
           if (seq !== state.reqSeq) return;
@@ -864,7 +992,7 @@
           if (!resp || !resp.ok) {
             // 第一次失败：静默重试一次（放宽超时），不打扰用户
             if (!isRetry) {
-              requestOnline(rawWord, seq, true, cacheKey);
+              requestOnline(rawWord, seq, true, cacheKey, source);
               return;
             }
             renderError(rawWord, (resp && resp.error) || tt("errOnline", "在线翻译失败"));
@@ -956,7 +1084,7 @@
     state.currentWord = ck;
     // translateWord 是 async：这里 deliberately 不 await，
     // 它内部用 reqSeq 自行丢弃过期响应，不会阻塞后续鼠标事件。
-    translateWord(hit.word, phrases).catch(() => {});
+    translateWord(hit.word, phrases, hit.source).catch(() => {});
   }
 
   function onMouseOutWindow(e) {
@@ -1125,8 +1253,8 @@
       .replace(/^[\s.,;:!?'""''(){}\[\]<>-]+|[\s.,;:!?'""''(){}\[\]<>-]+$/g, "")
       .trim();
     if (!cleaned) return;
-    // 必须以英文字母开头（避免选中整段中文也触发）
-    if (!/^[A-Za-z]/.test(cleaned)) return;
+    // 必须含字母（不限拉丁）：中文/日文/俄文选段同样要能翻译
+    if (!/\p{L}/u.test(cleaned)) return;
     // 选段长度上限 2000 字符（段落级别，句子一般在 100-500 之间）
     if (cleaned.length > 2000) return;
 
@@ -1146,15 +1274,16 @@
     state.mouseX = rect.left + rect.width / 2;
     state.mouseY = rect.bottom + 4;
 
-    // 单词 vs 多词
-    const segs = cleaned.split(/\s+/).filter(s => /[A-Za-z]/.test(s));
+    // 单词 vs 多词。CJK 没有空格，不能用「段数=1」就断定是单词：
+    // 选一整句日文时 segs 也只有一段，必须靠长度兜住（超过单词上限就按句子翻）。
+    const segs = cleaned.split(/\s+/).filter(s => /\p{L}/u.test(s));
     if (segs.length === 0) return;
 
     // 更新当前展示键，避免同一选区被悬停逻辑误判为"已展示"而跳过
     const phrases = [];
     state.currentWord = ck + "\u0000";
 
-    if (segs.length === 1) {
+    if (segs.length === 1 && cleaned.length <= MAX_WORD_LEN) {
       // 单词：走完整的 translateWord 流程（含本地查词 + 在线兜底 + 缓存）
       translateWord(segs[0], phrases).catch(() => {});
     } else {
@@ -1202,6 +1331,8 @@
         selStartInFull: contextInfo ? contextInfo.selStartInFull : -1,
         selEndInFull: contextInfo ? contextInfo.selEndInFull : -1,
         target: state.targetLang,
+        // 选段可能是任意语言：把源语言一并交给后台，避免把俄语/日语当英语翻
+        source: detectSource(cleaned || textToTranslate),
         extended: false
       };
 
